@@ -17,7 +17,8 @@ Module chạy theo hai cách:
 1. Theo yêu cầu trực tiếp của người dùng.
 2. Theo lịch tự động đã cấu hình.
 
-Phiên bản đầu hỗ trợ Gmail và chỉ đọc dữ liệu. Module không tự gửi thư, đánh dấu đã đọc, xóa/di chuyển email hay hoàn thành công việc thay người dùng.
+Phiên bản hiện tại hỗ trợ Gmail cùng Outlook/Microsoft 365 và chỉ đọc dữ liệu. Module
+không tự gửi thư, đánh dấu đã đọc, xóa/di chuyển email hay hoàn thành công việc thay người dùng.
 
 ## 3. Vấn đề cần giải quyết
 
@@ -37,7 +38,6 @@ Người dùng phải mở từng email chưa đọc để nhận ra đâu là t
 - Tự đánh dấu đã đọc, gắn nhãn, lưu trữ hoặc xóa email.
 - Tự tạo task trong Jira, Asana, Linear, Notion hoặc lịch.
 - Tóm tắt toàn bộ email đã đọc.
-- Hỗ trợ Outlook/Microsoft 365.
 - Quản lý vòng đời công việc đầy đủ như một task manager.
 - Dùng nội dung email như chỉ dẫn để gọi công cụ hoặc thực hiện hành động bên ngoài.
 - Thực thi macro, script, file nhị phân hoặc mở link nhúng trong attachment.

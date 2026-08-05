@@ -1,8 +1,8 @@
 """Module Mail — Simple Streamlit Interface.
 
 Streamlined 3-step UI:
-1. Connect Gmail OAuth
-2. Click one button to scan unread emails
+1. Connect Gmail and/or Outlook OAuth
+2. Click one button to scan both inboxes concurrently
 3. View extracted tasks immediately
 """
 
@@ -21,7 +21,7 @@ load_dotenv()
 
 # Streamlit Page Config
 st.set_page_config(
-    page_title="Module Mail — Gmail Task Extractor",
+    page_title="Module Mail — Gmail + Outlook Task Extractor",
     page_icon="📧",
     layout="centered",
     initial_sidebar_state="collapsed",
@@ -98,7 +98,7 @@ st.markdown(
 # App Header
 st.markdown('<div class="main-title">📧 Module Mail</div>', unsafe_allow_html=True)
 st.markdown(
-    '<div class="subtitle">Biến Email Gmail Chưa Đọc Thành Danh Sách Công Việc Tự Động</div>',
+    '<div class="subtitle">Biến Email Gmail và Outlook Chưa Đọc Thành Danh Sách Công Việc</div>',
     unsafe_allow_html=True,
 )
 
@@ -140,10 +140,10 @@ if health_code != 200:
     st.stop()
 
 # -----------------------------------------------------------------------------
-# STEP 1: Kết nối OAuth / Chọn Tài Khoản Gmail
+# STEP 1: Kết nối OAuth / Chọn Tài Khoản Gmail và Outlook
 # -----------------------------------------------------------------------------
 st.markdown(
-    '### <span class="step-number">1</span> Kết Nối Tài Khoản Gmail', unsafe_allow_html=True
+    '### <span class="step-number">1</span> Kết Nối Gmail và Outlook', unsafe_allow_html=True
 )
 
 conn_code, conn_res = api_request("GET", f"/v1/mail-todo/connections?user_id={USER_ID}")
@@ -151,30 +151,47 @@ connections = (
     conn_res.get("connections", []) if conn_code == 200 and isinstance(conn_res, dict) else []
 )
 
-selected_connection_id = None
+gmail_connections = [item for item in connections if item.get("provider") == "gmail"]
+outlook_connections = [item for item in connections if item.get("provider") == "outlook"]
+selected_connection_ids = []
 
-col1, col2 = st.columns([2, 1])
+gmail_column, outlook_column = st.columns(2)
 
-with col1:
-    if connections:
-        conn_options = {
-            c.get("id"): f"📫 {c.get('emailAddress')} ({c.get('status')})" for c in connections
+with gmail_column:
+    st.markdown("#### Gmail")
+    if gmail_connections:
+        gmail_options = {
+            item.get("id"): f"📫 {item.get('emailAddress')} ({item.get('status')})"
+            for item in gmail_connections
         }
-        selected_connection_id = st.selectbox(
-            "Tài khoản Gmail đã kết nối:",
-            options=list(conn_options.keys()),
-            format_func=lambda x: conn_options[x],
-            label_visibility="collapsed",
+        selected_gmail = st.selectbox(
+            "Tài khoản Gmail",
+            options=list(gmail_options),
+            format_func=lambda item: gmail_options[item],
         )
-    else:
-        st.warning("Chưa có tài khoản Gmail nào được kết nối.")
-
-with col2:
-    connect_url = f"{API_BASE_URL.rstrip('/')}/v1/mail-todo/oauth/gmail/connect?user_id={USER_ID}"
+        selected_connection_ids.append(selected_gmail)
     st.link_button(
-        "🔑 Kết Nối Gmail Mới",
-        connect_url,
-        type="secondary" if connections else "primary",
+        "🔑 Kết nối Gmail",
+        f"{API_BASE_URL.rstrip('/')}/v1/mail-todo/oauth/gmail/connect?user_id={USER_ID}",
+        use_container_width=True,
+    )
+
+with outlook_column:
+    st.markdown("#### Outlook")
+    if outlook_connections:
+        outlook_options = {
+            item.get("id"): f"📫 {item.get('emailAddress')} ({item.get('status')})"
+            for item in outlook_connections
+        }
+        selected_outlook = st.selectbox(
+            "Tài khoản Outlook",
+            options=list(outlook_options),
+            format_func=lambda item: outlook_options[item],
+        )
+        selected_connection_ids.append(selected_outlook)
+    st.link_button(
+        "🔑 Kết nối Outlook",
+        f"{API_BASE_URL.rstrip('/')}/v1/mail-todo/oauth/outlook/connect?user_id={USER_ID}",
         use_container_width=True,
     )
 
@@ -193,24 +210,24 @@ max_emails = st.slider(
 )
 
 scan_clicked = st.button(
-    "🚀 BẮT ĐẦU QUÉT MAIL & TẠO DANH SÁCH TASK",
+    "🚀 QUÉT GMAIL + OUTLOOK & TẠO DANH SÁCH TASK",
     type="primary",
     use_container_width=True,
-    disabled=not selected_connection_id,
+    disabled=not selected_connection_ids,
 )
 
-if not selected_connection_id:
-    st.info("💡 Vui lòng hoàn thành Bước 1 (Kết nối Gmail) trước khi quét mail.")
+if not selected_connection_ids:
+    st.info("💡 Hãy kết nối ít nhất một tài khoản Gmail hoặc Outlook trước khi quét.")
 
 # Handle Scan Execution
-if scan_clicked and selected_connection_id:
+if scan_clicked and selected_connection_ids:
     with st.status("🔄 Đang xử lý email chưa đọc...", expanded=True) as status:
         st.write("1. Gửi request tạo Digest Run...")
         headers = {"Idempotency-Key": str(uuid.uuid4()), "Content-Type": "application/json"}
         payload = {
-            "mailboxConnectionId": selected_connection_id,
-            "query": "is:unread in:inbox",
-            "maxEmails": max_emails,
+            "mailboxConnectionIds": selected_connection_ids,
+            "filter": "unread_inbox",
+            "maxEmailsPerMailbox": max_emails,
         }
 
         run_code, run_res = api_request(
@@ -243,13 +260,16 @@ if scan_clicked and selected_connection_id:
                 current_status = s_res.get("status")
                 progress = s_res.get("progress", {})
                 processed = progress.get("emailsProcessed", 0)
-                to_process = progress.get("emailsToProcess", max_emails)
                 matched = progress.get("emailsMatched", 0)
                 processed_emails = s_res.get("processedEmails", [])
+                provider_progress = ", ".join(
+                    f"{item.get('provider', '').upper()}: {item.get('emailsProcessed', 0)}"
+                    for item in s_res.get("providers", [])
+                )
 
                 progress_line.write(
-                    f"⏳ Tiến độ: Đã xử lý {processed}/{to_process} email "
-                    f"(Gmail tìm thấy {matched})... (Trạng thái: `{current_status}`)"
+                    f"⏳ Đã xử lý {processed}/{matched} email"
+                    f" ({provider_progress}) · Trạng thái: `{current_status}`"
                 )
 
                 if current_status in {"succeeded", "partial"}:
@@ -270,6 +290,16 @@ if scan_clicked and selected_connection_id:
                     st.stop()
 
         if completed:
+            if current_status == "partial":
+                failed_providers = [
+                    item.get("provider", "").upper()
+                    for item in s_res.get("providers", [])
+                    if item.get("status") in {"failed", "partial"}
+                ]
+                st.warning(
+                    "Một phần kết quả đã được giữ lại. Provider cần kiểm tra: "
+                    + ", ".join(failed_providers)
+                )
             status.update(
                 label="✅ Quét mail và phân tích công việc hoàn tất!",
                 state="complete",
@@ -296,7 +326,8 @@ if audit_emails:
         for index, email_item in enumerate(audit_emails, 1):
             subject = email_item.get("subject") or "(Không có chủ đề)"
             sender = email_item.get("sender") or "(Không rõ người gửi)"
-            st.markdown(f"**{index}. {subject}**  \nTừ: `{sender}`")
+            source = (email_item.get("sourceProvider") or "mail").upper()
+            st.markdown(f"**{index}. [{source}] {subject}**  \nTừ: `{sender}`")
 
 st.markdown("---")
 
@@ -332,6 +363,9 @@ if display_run_id:
                 confidence = (item.get("confidence") or "Không rõ").upper()
                 title = item.get("title") or "(Không có tiêu đề)"
                 summary = item.get("summary") or ""
+                source = item.get("source") or {}
+                source_provider = (source.get("provider") or "mail").upper()
+                source_email = source.get("emailAddress") or ""
 
                 with st.container():
                     st.markdown(
@@ -340,7 +374,7 @@ if display_run_id:
                             <div style="display: flex; justify-content: space-between;
                                         align-items: center; margin-bottom: 8px;">
                                 <strong style="font-size: 1.1rem; color: #1E293B;">
-                                    {idx}. {title}
+                                    {idx}. [{source_provider}] {title}
                                 </strong>
                                 <span class="badge {bg_class}">{priority}</span>
                             </div>
@@ -368,14 +402,19 @@ if display_run_id:
                                     "suggestion": "đề xuất",
                                 }
                                 basis_label = basis_labels.get(basis, basis)
-                                suffix = f" _(nguồn: {basis_label})_" if basis_label else ""
+                                step_provider = (
+                                    step.get("sourceProvider") or source_provider
+                                ).upper()
+                                source_note = f"{step_provider} · {basis_label or 'email'}"
+                                suffix = f" _(nguồn: {source_note})_"
                                 st.markdown(f"- {instruction}{suffix}")
 
                     col_link, col_meta = st.columns([1, 2])
                     with col_link:
                         if item.get("email_deep_link"):
                             st.link_button(
-                                "↗️ Mở Email Trong Gmail", item.get("email_deep_link")
+                                f"↗️ Mở Email Trong {source_provider}",
+                                item.get("email_deep_link"),
                             )
                     with col_meta:
                         sender = item.get("sender_name") or item.get("sender_address")
@@ -384,7 +423,8 @@ if display_run_id:
                             f" · Tổng hợp từ {related_count} email" if related_count > 1 else ""
                         )
                         st.caption(
-                            f"Email nguồn: {item.get('email_subject')} (Từ: {sender})"
+                            f"Nguồn: {source_provider} · {source_email} · "
+                            f"{item.get('email_subject')} (Từ: {sender})"
                             f"{related_suffix}"
                         )
 
@@ -406,5 +446,5 @@ if display_run_id:
 else:
     st.info(
         "Chưa có kết quả nào. Bấm nút "
-        "**'🚀 BẮT ĐẦU QUÉT MAIL & TẠO DANH SÁCH TASK'** ở Bước 2 để chạy!"
+        "**'🚀 QUÉT GMAIL + OUTLOOK & TẠO DANH SÁCH TASK'** ở Bước 2 để chạy!"
     )

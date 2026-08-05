@@ -8,7 +8,8 @@ Tài liệu này chuyển các yêu cầu trong `product_requirements.md` thành
 
 Module chịu trách nhiệm:
 
-- Quản lý kết nối Gmail theo người dùng.
+- Quản lý kết nối Gmail và Outlook/Microsoft 365 theo người dùng.
+- Tạo combined run quét đồng thời tối đa một mailbox của mỗi provider, rồi hợp nhất kết quả.
 - Nhận trigger on-demand hoặc scheduled.
 - Lấy snapshot email chưa đọc và tải attachment được hỗ trợ.
 - Trích xuất text/cấu trúc từ attachment trong sandbox.
@@ -320,7 +321,10 @@ class MailboxPort(Protocol):
     ) -> AsyncIterator[bytes]: ...
 ```
 
-Gmail adapter phải dùng quyền read-only. Truy vấn mặc định là `is:unread in:inbox`. Không expose method sửa mailbox trong port của module. Attachment phải được stream để kiểm soát kích thước; không buffer file lớn toàn bộ trong process chính.
+Mọi mailbox adapter phải dùng quyền read-only và không expose method sửa mailbox. Filter
+nội bộ `unread_inbox` được Gmail dịch thành `is:unread in:inbox`, còn Outlook dịch thành
+Microsoft Graph `isRead eq false` trong inbox. Attachment phải được stream để kiểm soát kích
+thước; không buffer file lớn toàn bộ trong process chính.
 
 ### 7.2 AttachmentExtractorPort
 

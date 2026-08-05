@@ -23,19 +23,12 @@ from mail_todo.application.ports import MailboxConnectionRepository
 from mail_todo.domain import AttachmentRef, EmailEnvelope, MailboxConnection
 
 from .config import GmailSettings
+from .mailbox import (
+    MailboxNotConnectedError,
+    MailboxReauthRequiredError,
+    MailboxTemporaryError,
+)
 from .security import OAuthStateManager, TokenCipher
-
-
-class MailboxNotConnectedError(LookupError):
-    pass
-
-
-class MailboxReauthRequiredError(RuntimeError):
-    pass
-
-
-class MailboxTemporaryError(RuntimeError):
-    pass
 
 
 @dataclass(frozen=True, slots=True)
@@ -175,6 +168,8 @@ class GmailMailboxAdapter:
         cursor: str | None = None,
     ) -> SearchPage:
         service = await self._service(connection_id)
+        if query == "unread_inbox":
+            query = "is:unread in:inbox"
 
         def execute() -> Mapping[str, Any]:
             request = (

@@ -183,7 +183,7 @@ Người dùng hỏi có công việc hay yêu cầu gì mới từ các email c
 Người dùng muốn trích xuất nhiệm vụ, deadline, hoặc hướng dẫn xử lý công việc từ hộp thư đến.
 Steps
 **Tìm kiếm các email chưa đọc**:
-Sử dụng công cụ gmail để tìm kiếm các email chưa đọc với truy vấn is:unread in:inbox.
+Dữ liệu đầu vào gồm các email chưa đọc trong inbox từ mailbox người dùng đã chọn.
 Lấy nội dung chi tiết các email gần đây.
 **Phân tích nội dung email**:
 Đọc tiêu đề, người gửi, ngày gửi và nội dung chính.
@@ -195,7 +195,7 @@ Tổng hợp thành danh sách rõ ràng, khoa học cho từng công việc:
 **Người gửi & Chủ đề email**: Trích dẫn thông tin email gốc.
 **Thời hạn (Deadline)**: Ngày/giờ cần hoàn thành (nếu có trong email).
 **Mức độ ưu tiên**: Phân loại Khẩn cấp / Cao / Trung bình / Thấp.
-**Hướng dẫn hoàn thành (Action Plan)**: Đưa ra các bước cụ thể hoặc hướng dẫn ngắn gọn cách giải quyết công việc (ví dụ: nội dung chính cần phản hồi, tài liệu/mẫu biểu cần chuẩn bị, bộ phận cần liên hệ, hoặc cách xử lý tối ưu).
+**Hướng dẫn hoàn thành (Action Plan)**: Đưa ra các bước cụ thể cách giải quyết công việc (ví dụ: nội dung chính cần phản hồi, tài liệu/mẫu biểu cần chuẩn bị, bộ phận cần liên hệ, hoặc cách xử lý tối ưu).
 **Đề xuất Bước Tiếp theo**
 Gotchas
 Nếu hộp thư không có email chưa đọc hoặc không có công việc nào cần xử lý, hãy thông báo rõ ràng cho người dùng.

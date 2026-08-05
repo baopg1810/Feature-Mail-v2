@@ -8,6 +8,14 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 GMAIL_READONLY_SCOPE = "https://www.googleapis.com/auth/gmail.readonly"
+MICROSOFT_MAIL_READ_SCOPE = "https://graph.microsoft.com/Mail.Read"
+MICROSOFT_DEFAULT_SCOPES = (
+    "openid",
+    "profile",
+    "email",
+    "offline_access",
+    MICROSOFT_MAIL_READ_SCOPE,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,10 +59,71 @@ class GmailSettings:
             client_secret=client_secret,
             redirect_uri=redirect_uri,
             scopes=scopes,
-            connection_db_path=Path(environ.get("GMAIL_CONNECTION_DB_PATH", ".data/mail_todo.db")),
+            connection_db_path=Path(
+                environ.get(
+                    "MAILBOX_CONNECTION_DB_PATH",
+                    environ.get("GMAIL_CONNECTION_DB_PATH", ".data/mail_todo.db"),
+                )
+            ),
             token_encryption_key=encryption_key,
             oauth_state_secret=state_secret,
             oauth_state_ttl_seconds=_positive_int(environ, "OAUTH_STATE_TTL_SECONDS", 600),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class OutlookSettings:
+    client_id: str = field(repr=False)
+    client_secret: str = field(repr=False)
+    tenant: str
+    redirect_uri: str
+    scopes: tuple[str, ...]
+    connection_db_path: Path
+    token_encryption_key: str = field(repr=False)
+    oauth_state_secret: str = field(repr=False)
+    oauth_state_ttl_seconds: int
+    graph_base_url: str = "https://graph.microsoft.com/v1.0"
+
+    @classmethod
+    def from_env(
+        cls,
+        environ: Mapping[str, str] | None = None,
+        *,
+        load_env_file: bool = True,
+    ) -> "OutlookSettings":
+        if environ is None:
+            if load_env_file:
+                load_dotenv(override=False)
+            environ = os.environ
+        redirect_uri = environ.get(
+            "MICROSOFT_REDIRECT_URI",
+            "http://localhost:8000/v1/mail-todo/oauth/outlook/callback",
+        ).strip()
+        if not redirect_uri.startswith(("http://localhost", "https://")):
+            raise ValueError("MICROSOFT_REDIRECT_URI must use HTTPS, except for localhost")
+        scopes = tuple(
+            environ.get("MICROSOFT_SCOPES", " ".join(MICROSOFT_DEFAULT_SCOPES)).split()
+        )
+        if set(scopes) != set(MICROSOFT_DEFAULT_SCOPES):
+            raise ValueError("Outlook must use only Mail.Read and standard OIDC/offline scopes")
+        return cls(
+            client_id=_required_secret(environ, "MICROSOFT_CLIENT_ID"),
+            client_secret=_required_secret(environ, "MICROSOFT_CLIENT_SECRET"),
+            tenant=environ.get("MICROSOFT_TENANT", "common").strip() or "common",
+            redirect_uri=redirect_uri,
+            scopes=scopes,
+            connection_db_path=Path(
+                environ.get(
+                    "MAILBOX_CONNECTION_DB_PATH",
+                    environ.get("GMAIL_CONNECTION_DB_PATH", ".data/mail_todo.db"),
+                )
+            ),
+            token_encryption_key=_required_secret(environ, "TOKEN_ENCRYPTION_KEY"),
+            oauth_state_secret=_required_secret(environ, "OAUTH_STATE_SECRET"),
+            oauth_state_ttl_seconds=_positive_int(environ, "OAUTH_STATE_TTL_SECONDS", 600),
+            graph_base_url=environ.get(
+                "MICROSOFT_GRAPH_BASE_URL", "https://graph.microsoft.com/v1.0"
+            ).rstrip("/"),
         )
 
 

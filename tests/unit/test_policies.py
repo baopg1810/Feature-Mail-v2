@@ -21,6 +21,10 @@ def test_query_does_not_duplicate_required_terms() -> None:
     assert normalize_query("is:unread in:inbox") == "is:unread in:inbox"
 
 
+def test_query_accepts_provider_neutral_unread_inbox_filter() -> None:
+    assert normalize_query("unread_inbox") == "unread_inbox"
+
+
 @pytest.mark.parametrize("value", [0, 501])
 def test_max_emails_rejects_values_outside_contract(value: int) -> None:
     with pytest.raises(ValueError):

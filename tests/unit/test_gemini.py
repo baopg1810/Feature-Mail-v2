@@ -42,7 +42,7 @@ def test_settings_load_three_unique_keys_without_exposing_them_in_repr() -> None
 
 def test_system_instruction_uses_requested_unread_email_prompt() -> None:
     assert SYSTEM_INSTRUCTION.startswith("Unread Email To-Do Summarizer")
-    assert "is:unread in:inbox" in SYSTEM_INSTRUCTION
+    assert "email chưa đọc" in SYSTEM_INSTRUCTION
     assert "Đề xuất Bước Tiếp theo" in SYSTEM_INSTRUCTION
     assert "Viết toàn bộ title" in SYSTEM_INSTRUCTION
     assert "relatedMessageIds" in SYSTEM_INSTRUCTION

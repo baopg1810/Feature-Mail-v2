@@ -14,6 +14,7 @@ from mail_todo.application.contracts import (
 from mail_todo.domain import (
     ActionItem,
     AttachmentWarning,
+    CombinedDigestRun,
     DigestCompletedEvent,
     DigestRun,
     EmailEnvelope,
@@ -48,6 +49,33 @@ class InMemoryRunRepository:
         return run
 
     async def save(self, run: DigestRun) -> None:
+        self.runs[run.id] = run
+
+
+class InMemoryCombinedRunRepository:
+    def __init__(self) -> None:
+        self.runs: dict[str, CombinedDigestRun] = {}
+        self._idempotency: dict[tuple[str, str], str] = {}
+
+    async def create(self, run: CombinedDigestRun) -> tuple[CombinedDigestRun, bool]:
+        key = (run.user_id, run.idempotency_key)
+        existing_id = self._idempotency.get(key)
+        if existing_id:
+            return self.runs[existing_id], False
+        self.runs[run.id], self._idempotency[key] = run, run.id
+        return run, True
+
+    async def get(self, run_id: str) -> CombinedDigestRun | None:
+        return self.runs.get(run_id)
+
+    async def claim(self, run_id: str, started_at: datetime) -> CombinedDigestRun | None:
+        run = self.runs.get(run_id)
+        if run is None or run.status is not RunStatus.QUEUED:
+            return None
+        run.status, run.started_at = RunStatus.RUNNING, started_at
+        return run
+
+    async def save(self, run: CombinedDigestRun) -> None:
         self.runs[run.id] = run
 
 

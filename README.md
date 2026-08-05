@@ -1,6 +1,6 @@
 # Module Mail
 
-Module Python biến email Gmail chưa đọc thành danh sách công việc có cấu trúc.
+Module Python quét đồng thời email Gmail và Outlook chưa đọc thành danh sách công việc có cấu trúc.
 
 ## Công nghệ nền
 
@@ -148,8 +148,35 @@ Dùng `statusUrl` trong response để theo dõi, sau đó gọi
 Refresh token được mã hóa trước khi lưu ở `.data/mail_todo.db`. API không yêu cầu
 scope gửi, sửa, đánh dấu đã đọc hoặc xóa email. Tham số `user_id` hiện dành cho local
 development; production phải lấy user ID từ session/JWT đã xác thực, không tin query string.
-Run/queue/result của server local hiện nằm trong memory và mất khi restart; Gmail connection
+Run/queue/result của server local hiện nằm trong memory và mất khi restart; mailbox connection
 được lưu bền vững. Production vẫn cần thay bằng PostgreSQL và durable queue theo ADR-001.
+
+### Kết nối Outlook hoặc Microsoft 365
+
+1. Tạo App Registration trong Microsoft Entra. Chọn account type hỗ trợ organizational
+   directory và personal Microsoft accounts để dùng cả Microsoft 365 lẫn Outlook.com.
+2. Thêm Web redirect URI
+   `http://localhost:8000/v1/mail-todo/oauth/outlook/callback` và delegated permission
+   `Mail.Read`. Không cấp `Mail.ReadWrite` hoặc `Mail.Send`.
+3. Điền các biến `MICROSOFT_*` từ `.env.example`.
+4. Mở URL kết nối:
+
+   ```text
+   http://localhost:8000/v1/mail-todo/oauth/outlook/connect?user_id=local-user
+   ```
+
+Để quét một Gmail và một Outlook đồng thời, gửi tối đa một connection cho mỗi provider:
+
+```json
+{
+  "mailboxConnectionIds": ["mbx_gmail", "mbx_outlook"],
+  "filter": "unread_inbox",
+  "maxEmailsPerMailbox": 50
+}
+```
+
+Combined run giữ kết quả của provider thành công khi provider còn lại lỗi và trả trạng thái
+`partial`. Mỗi action item và action-plan step đều có metadata nguồn Gmail/Outlook.
 
 ## Streamlit Testing Interface
 

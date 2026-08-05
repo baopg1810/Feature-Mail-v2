@@ -12,6 +12,8 @@ DEFAULT_QUERY = "is:unread in:inbox"
 
 def normalize_query(query: str | None) -> str:
     """Ensure v1 can only inspect unread messages in the inbox."""
+    if query and query.strip().lower() == "unread_inbox":
+        return "unread_inbox"
     terms = (query or DEFAULT_QUERY).strip().split()
     lowered = {term.lower() for term in terms}
     if "is:unread" not in lowered:

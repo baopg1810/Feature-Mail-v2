@@ -1,6 +1,9 @@
 """Run creation, execution and result use cases."""
 
+import asyncio
 import logging
+from collections.abc import Sequence
+from dataclasses import replace
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -8,9 +11,11 @@ from mail_todo.domain import (
     ActionFreshness,
     ActionItem,
     AttachmentWarning,
+    CombinedDigestRun,
     DigestCompletedEvent,
     DigestRun,
     EmailEnvelope,
+    MailboxConnection,
     ProcessedEmail,
     RunStatus,
     RunTrigger,
@@ -27,7 +32,9 @@ from .ports import (
     TERMINAL_STATUSES,
     ActionExtractorPort,
     AttachmentExtractorPort,
+    CombinedRunRepository,
     CompletionOutboxPort,
+    MailboxConnectionRepository,
     MailboxPort,
     QueuePort,
     ResultRepository,
@@ -60,6 +67,7 @@ class CreateDigestRun:
         max_emails: int = 200,
         trigger: RunTrigger = RunTrigger.ON_DEMAND,
         schedule_id: str | None = None,
+        parent_run_id: str | None = None,
         now: datetime | None = None,
     ) -> DigestRun:
         if not idempotency_key.strip():
@@ -74,6 +82,7 @@ class CreateDigestRun:
             query=normalize_query(query),
             idempotency_key=idempotency_key,
             max_emails=validate_max_emails(max_emails),
+            parent_run_id=parent_run_id,
             created_at=now or datetime.now(UTC),
         )
         stored, created = await self._runs.create(run)
@@ -91,11 +100,13 @@ class DigestWorker:
         attachments: AttachmentExtractorPort,
         actions: ActionExtractorPort,
         outbox: CompletionOutboxPort,
+        connections: MailboxConnectionRepository | None = None,
         *,
         extraction_limits: ExtractionLimits | None = None,
     ) -> None:
         self._runs, self._results, self._mailbox = runs, results, mailbox
         self._attachments, self._actions, self._outbox = attachments, actions, outbox
+        self._connections = connections
         self._limits = extraction_limits or ExtractionLimits()
 
     async def execute(
@@ -107,6 +118,13 @@ class DigestWorker:
             return await self._runs.get(run_id)
         partial = False
         try:
+            connection = (
+                await self._connections.get(run.mailbox_connection_id)
+                if self._connections is not None
+                else None
+            )
+            source_provider = connection.provider if connection else "unknown"
+            source_email = connection.email_address if connection else ""
             threads = await self._fetch_threads(run)
             await self._results.save_processed_emails(
                 run.id,
@@ -117,6 +135,8 @@ class DigestWorker:
                         subject=message.subject,
                         sender_address=message.sender_address,
                         received_at=message.received_at,
+                        source_provider=source_provider,
+                        source_email_address=source_email,
                     )
                     for thread in threads
                     for message in thread
@@ -215,7 +235,14 @@ class DigestWorker:
                             deadline_text=candidate.deadline_text,
                             priority=priority,
                             priority_reason=reason,
-                            action_plan=candidate.action_plan,
+                            action_plan=tuple(
+                                replace(
+                                    step,
+                                    source_provider=source_provider,
+                                    source_message_id=source.provider_message_id,
+                                )
+                                for step in candidate.action_plan
+                            ),
                             evidence=candidate.evidence,
                             confidence=candidate.confidence,
                             created_at=clock,
@@ -226,6 +253,9 @@ class DigestWorker:
                                 for message_id in candidate.related_message_ids
                                 if message_id in messages
                             ),
+                            source_provider=source_provider,
+                            source_email_address=source_email,
+                            source_connection_id=run.mailbox_connection_id,
                         )
                     )
             items.sort(key=lambda item: _action_item_sort_key(item, clock))
@@ -242,6 +272,7 @@ class DigestWorker:
         await self._runs.save(run)
         await self._outbox.add(DigestCompletedEvent(run.id, run.user_id, run.status, clock))
         return run
+
 
     async def _fetch_threads(self, run: DigestRun) -> list[tuple[EmailEnvelope, ...]]:
         threads: list[tuple[EmailEnvelope, ...]] = []
@@ -292,6 +323,136 @@ class DigestWorker:
         await self._results.save_warning(
             run.id, AttachmentWarning(filename, code, messages.get(code, "File đã bị bỏ qua."))
         )
+
+
+class CreateCombinedDigestRun:
+    def __init__(
+        self,
+        combined_runs: CombinedRunRepository,
+        create_child: CreateDigestRun,
+    ) -> None:
+        self._combined_runs = combined_runs
+        self._create_child = create_child
+
+    async def execute(
+        self,
+        *,
+        user_id: str,
+        connections: Sequence[MailboxConnection],
+        idempotency_key: str,
+        max_emails_per_mailbox: int,
+        missing_providers: Sequence[str] = (),
+        now: datetime | None = None,
+    ) -> CombinedDigestRun:
+        if not connections:
+            raise ValueError("At least one mailbox connection is required")
+        providers = [item.provider for item in connections]
+        if len(set(providers)) != len(providers):
+            raise ValueError("Only one mailbox connection per provider is allowed")
+        clock = now or datetime.now(UTC)
+        parent = CombinedDigestRun(
+            id=f"run_{uuid4().hex}",
+            user_id=user_id,
+            idempotency_key=idempotency_key,
+            child_run_ids=(),
+            max_emails_per_mailbox=validate_max_emails(max_emails_per_mailbox),
+            missing_providers=tuple(sorted(set(missing_providers))),
+            created_at=clock,
+        )
+        parent, created = await self._combined_runs.create(parent)
+        if not created:
+            return parent
+        children = []
+        for connection in sorted(connections, key=lambda item: item.provider):
+            child = await self._create_child.execute(
+                user_id=user_id,
+                mailbox_connection_id=connection.id,
+                idempotency_key=f"{parent.id}:{connection.provider}",
+                query="unread_inbox",
+                max_emails=parent.max_emails_per_mailbox,
+                parent_run_id=parent.id,
+                now=clock,
+            )
+            children.append(child.id)
+        parent.child_run_ids = tuple(children)
+        await self._combined_runs.save(parent)
+        return parent
+
+
+class CombinedDigestWorker:
+    def __init__(
+        self,
+        combined_runs: CombinedRunRepository,
+        child_worker: DigestWorker,
+    ) -> None:
+        self._combined_runs = combined_runs
+        self._child_worker = child_worker
+
+    async def execute(
+        self, run_id: str, *, user_timezone: str = "UTC", now: datetime | None = None
+    ) -> CombinedDigestRun | None:
+        clock = now or datetime.now(UTC)
+        parent = await self._combined_runs.claim(run_id, clock)
+        if parent is None:
+            return await self._combined_runs.get(run_id)
+        children = await asyncio.gather(
+            *(
+                self._child_worker.execute(child_id, user_timezone=user_timezone, now=clock)
+                for child_id in parent.child_run_ids
+            )
+        )
+        statuses = [child.status for child in children if child is not None]
+        if statuses and all(status is RunStatus.SUCCEEDED for status in statuses):
+            parent.status = RunStatus.SUCCEEDED
+        elif statuses and all(status is RunStatus.FAILED for status in statuses):
+            parent.status = RunStatus.FAILED
+        else:
+            parent.status = RunStatus.PARTIAL
+        parent.completed_at = datetime.now(UTC) if now is None else clock
+        await self._combined_runs.save(parent)
+        return parent
+
+
+class GetCombinedDigestResult:
+    def __init__(
+        self,
+        combined_runs: CombinedRunRepository,
+        results: ResultRepository,
+    ) -> None:
+        self._combined_runs = combined_runs
+        self._results = results
+
+    async def execute(self, run_id: str) -> dict[str, object]:
+        parent = await self._combined_runs.get(run_id)
+        if parent is None:
+            raise RunNotFoundError(run_id)
+        if parent.status not in TERMINAL_STATUSES:
+            raise RunNotCompleteError("RUN_NOT_COMPLETE")
+        items = [
+            item
+            for child_id in parent.child_run_ids
+            for item in await self._results.list_items(child_id)
+        ]
+        clock = parent.completed_at or datetime.now(UTC)
+        items.sort(key=lambda item: (*_action_item_sort_key(item, clock), item.id))
+        warnings = [
+            warning
+            for child_id in parent.child_run_ids
+            for warning in await self._results.list_warnings(child_id)
+        ]
+        processed = [
+            email
+            for child_id in parent.child_run_ids
+            for email in await self._results.list_processed_emails(child_id)
+        ]
+        return {
+            "run": parent,
+            "actionItems": items,
+            "nextActions": items[:3],
+            "attachmentWarnings": warnings,
+            "processedEmails": processed,
+            "message": "Không có công việc cần xử lý" if not items else None,
+        }
 
 
 def _safe_run_error(exc: Exception) -> tuple[str, str]:

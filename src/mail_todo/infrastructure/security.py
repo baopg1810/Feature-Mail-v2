@@ -25,7 +25,7 @@ class TokenCipher:
         try:
             return self._fernet.decrypt(ciphertext.encode()).decode()
         except InvalidToken as exc:
-            raise ValueError("Stored Gmail token cannot be decrypted") from exc
+            raise ValueError("Stored mailbox token cannot be decrypted") from exc
 
 
 class OAuthStateManager:

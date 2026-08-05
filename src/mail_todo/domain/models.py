@@ -64,6 +64,8 @@ class ProcessedEmail:
     subject: str
     sender_address: str
     received_at: datetime
+    source_provider: str = "unknown"
+    source_email_address: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -112,6 +114,8 @@ class ActionPlanStep:
     order: int
     instruction: str
     basis: str
+    source_provider: str | None = None
+    source_message_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -151,6 +155,9 @@ class ActionItem:
     impact: str = "none"
     incident_key: str | None = None
     related_message_ids: tuple[str, ...] = ()
+    source_provider: str = "unknown"
+    source_email_address: str = ""
+    source_connection_id: str = ""
 
 
 @dataclass(slots=True)
@@ -163,6 +170,7 @@ class DigestRun:
     query: str
     idempotency_key: str
     max_emails: int
+    parent_run_id: str | None = None
     schedule_id: str | None = None
     emails_matched: int = 0
     emails_processed: int = 0
@@ -176,6 +184,20 @@ class DigestRun:
     next_cursor: str | None = None
     error_code: str | None = None
     error_message_safe: str | None = None
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
+    created_at: datetime | None = None
+
+
+@dataclass(slots=True)
+class CombinedDigestRun:
+    id: str
+    user_id: str
+    idempotency_key: str
+    child_run_ids: tuple[str, ...]
+    max_emails_per_mailbox: int
+    missing_providers: tuple[str, ...]
+    status: RunStatus = RunStatus.QUEUED
     started_at: datetime | None = None
     completed_at: datetime | None = None
     created_at: datetime | None = None
