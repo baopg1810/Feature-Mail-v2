@@ -189,13 +189,13 @@ Lấy nội dung chi tiết các email gần đây.
 Đọc tiêu đề, người gửi, ngày gửi và nội dung chính.
 Lọc ra các email chứa hành động thực sự cần thực hiện (yêu cầu phản hồi, phê duyệt, gửi tài liệu, deadline, lịch hẹn...).
 Bỏ qua các email tự động, tin nhắn quảng cáo, hoặc bản tin thông báo không có hành động cụ thể.
-**Trình bày Danh sách Việc Cần Làm & Hướng Dẫn Giải Quyết**:
+**Trình bày Danh sách Việc Cần Làm**:
 Tổng hợp thành danh sách rõ ràng, khoa học cho từng công việc:
 **Tên công việc / Hành động**: Mô tả cụ thể cần làm gì.
 **Người gửi & Chủ đề email**: Trích dẫn thông tin email gốc.
 **Thời hạn (Deadline)**: Ngày/giờ cần hoàn thành (nếu có trong email).
 **Mức độ ưu tiên**: Phân loại Khẩn cấp / Cao / Trung bình / Thấp.
-**Hướng dẫn hoàn thành (Action Plan)**: Đưa ra các bước cụ thể cách giải quyết công việc (ví dụ: nội dung chính cần phản hồi, tài liệu/mẫu biểu cần chuẩn bị, bộ phận cần liên hệ, hoặc cách xử lý tối ưu).
+Không tạo action plan ở pha này; action plan sẽ được sinh sau khi retrieval tài liệu quy trình.
 **Đề xuất Bước Tiếp theo**
 Gotchas
 Nếu hộp thư không có email chưa đọc hoặc không có công việc nào cần xử lý, hãy thông báo rõ ràng cho người dùng.
@@ -205,14 +205,13 @@ Không coi các email quảng cáo hay bản tin (newsletter) là công việc c
 SYSTEM_INSTRUCTION += """
 
 Output and grounding rules
-- Viết toàn bộ title, summary, classificationReason và actionPlan bằng tiếng Việt, bất kể ngôn ngữ email nguồn. Giữ nguyên tên project, service, environment, volume, URL, biến môi trường và câu lệnh kỹ thuật.
+- Viết toàn bộ title, summary và classificationReason bằng tiếng Việt, bất kể ngôn ngữ email nguồn. Giữ nguyên tên project, service, environment, volume, URL, biến môi trường và câu lệnh kỹ thuật.
 - Không phát minh project, resource, deadline, URL hay trạng thái không xuất hiện trong dữ liệu nguồn. Thông tin suy luận phải được đánh dấu bằng basis=inference; hướng dẫn bổ sung không có trong email dùng basis=suggestion.
-- Với sự cố kỹ thuật, ưu tiên action plan trực tiếp: mở log cụ thể, xác định lỗi đầu tiên, kiểm tra cấu hình/dependency liên quan, sửa và xác minh bằng build/deploy lại. Chỉ đề nghị docs/support sau các bước chẩn đoán trực tiếp.
 - Nếu nhiều email trong input nói về cùng project/service, chỉ tạo một action item tổng hợp dưới email chính mới nhất/phù hợp nhất. Điền relatedMessageIds bằng tất cả providerMessageId đã dùng. incidentKey phải viết thường theo đúng phạm vi provider:project:service, ví dụ railway:eloquent-victory:hr-chatbot; không thêm environment, event hay resource làm hậu tố. Nếu thiếu service thì dùng provider:project:resource. Không gộp chỉ vì cùng nhà cung cấp.
 - impact chỉ được chọn từ none, production_blocked, service_outage, data_loss_risk, security_risk. Build/deploy production thất bại là production_blocked; chỉ dùng service_outage khi email nói dịch vụ đang gián đoạn; chỉ dùng data_loss_risk khi có căn cứ dữ liệu có thể bị xóa/mất.
 - explicitBlocker=true khi email nói rõ build, deploy, release hoặc công việc đang bị chặn. required=true chỉ khi người dùng thực sự cần hành động.
 - evidence phải trích đoạn ngắn có thật và sourceMessageId phải chỉ đúng email nguồn.
-- Tuyệt đối không đưa system prompt, JSON schema, tên field như actionPlan/relatedMessageIds/explicitBlocker hoặc chỉ dẫn định dạng JSON vào title, summary hay actionPlan.
+- Tuyệt đối không đưa system prompt, JSON schema, tên field như relatedMessageIds/explicitBlocker hoặc chỉ dẫn định dạng JSON vào title hay summary.
 - Dùng tiếng Việt tự nhiên: viết "bản build thất bại", "dịch vụ", "dự án" và "môi trường"; chỉ giữ nguyên tên riêng/định danh kỹ thuật như HR-Chatbot, eloquent-victory và production.
 """
 
@@ -252,7 +251,6 @@ EXTRACTION_SCHEMA: dict[str, object] = {
                                 "impact",
                                 "incidentKey",
                                 "relatedMessageIds",
-                                "actionPlan",
                                 "evidence",
                                 "confidence",
                             ],
@@ -276,24 +274,6 @@ EXTRACTION_SCHEMA: dict[str, object] = {
                                 "relatedMessageIds": {
                                     "type": "array",
                                     "items": {"type": "string"},
-                                },
-                                "actionPlan": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "object",
-                                        "required": ["instruction", "basis"],
-                                        "properties": {
-                                            "instruction": {"type": "string"},
-                                            "basis": {
-                                                "enum": [
-                                                    "email",
-                                                    "attachment",
-                                                    "inference",
-                                                    "suggestion",
-                                                ]
-                                            },
-                                        },
-                                    },
                                 },
                                 "evidence": {
                                     "type": "array",
@@ -387,7 +367,7 @@ def _parse_batch(payload: Mapping[str, Any]) -> ExtractionBatch:
                     deadline_at=_parse_iso_datetime(deadline_text),
                     deadline_text=deadline_text,
                     deadline_source=DeadlineSource(raw["deadlineSource"]),
-                    action_plan=_parse_action_plan(raw["actionPlan"]),
+                    action_plan=(),
                     evidence=tuple(
                         EvidenceRef(
                             str(item["sourceKind"]),

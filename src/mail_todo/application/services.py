@@ -15,6 +15,7 @@ from mail_todo.domain import (
     DigestCompletedEvent,
     DigestRun,
     EmailEnvelope,
+    KnowledgeCitation,
     MailboxConnection,
     ProcessedEmail,
     RunStatus,
@@ -28,12 +29,15 @@ from mail_todo.domain.policies import (
 )
 
 from .contracts import ExtractionLimits, ThreadContext
+from .knowledge import build_action_retrieval_query
 from .ports import (
     TERMINAL_STATUSES,
     ActionExtractorPort,
+    ActionPlanGeneratorPort,
     AttachmentExtractorPort,
     CombinedRunRepository,
     CompletionOutboxPort,
+    KnowledgeRetrieverPort,
     MailboxConnectionRepository,
     MailboxPort,
     QueuePort,
@@ -103,11 +107,17 @@ class DigestWorker:
         connections: MailboxConnectionRepository | None = None,
         *,
         extraction_limits: ExtractionLimits | None = None,
+        knowledge_retriever: KnowledgeRetrieverPort | None = None,
+        action_plan_generator: ActionPlanGeneratorPort | None = None,
+        retrieval_limit: int = 5,
     ) -> None:
         self._runs, self._results, self._mailbox = runs, results, mailbox
         self._attachments, self._actions, self._outbox = attachments, actions, outbox
         self._connections = connections
         self._limits = extraction_limits or ExtractionLimits()
+        self._knowledge_retriever = knowledge_retriever
+        self._action_plan_generator = action_plan_generator
+        self._retrieval_limit = retrieval_limit
 
     async def execute(
         self, run_id: str, *, user_timezone: str = "UTC", now: datetime | None = None
@@ -144,6 +154,7 @@ class DigestWorker:
             )
             contexts: list[ThreadContext] = []
             messages: dict[str, EmailEnvelope] = {}
+            contexts_by_message: dict[str, ThreadContext] = {}
             for thread in threads:
                 extracted = []
                 for message in thread:
@@ -176,7 +187,10 @@ class DigestWorker:
                         except Exception:
                             partial = True
                             await self._warn(run, ref.filename, "ATTACHMENT_EXTRACTION_FAILED")
-                contexts.append(ThreadContext(thread, tuple(extracted)))
+                context = ThreadContext(thread, tuple(extracted))
+                contexts.append(context)
+                for message in thread:
+                    contexts_by_message[message.provider_message_id] = context
 
             batch = await self._actions.extract(user_timezone, clock, contexts)
             items: list[ActionItem] = []
@@ -214,6 +228,32 @@ class DigestWorker:
                     seen = await self._results.fingerprint_seen(
                         run.mailbox_connection_id, fingerprint
                     )
+                    plan_steps = candidate.action_plan
+                    knowledge_citations: tuple[KnowledgeCitation, ...] = ()
+                    retrieval_status = "not_configured"
+                    if self._knowledge_retriever and self._action_plan_generator:
+                        try:
+                            knowledge = await self._knowledge_retriever.retrieve(
+                                build_action_retrieval_query(candidate),
+                                user_id=run.user_id,
+                                limit=self._retrieval_limit,
+                            )
+                            generated_plan = await self._action_plan_generator.generate(
+                                action=candidate,
+                                source=source,
+                                thread=contexts_by_message[source.provider_message_id],
+                                knowledge=knowledge,
+                            )
+                            plan_steps = generated_plan.steps
+                            knowledge_citations = generated_plan.citations
+                            retrieval_status = generated_plan.retrieval_status
+                        except Exception:
+                            logger.exception(
+                                "Knowledge planning failed for action in run %s", run.id
+                            )
+                            partial = True
+                            plan_steps = ()
+                            retrieval_status = "plan_failed"
                     items.append(
                         ActionItem(
                             id=f"act_{uuid4().hex}",
@@ -238,10 +278,18 @@ class DigestWorker:
                             action_plan=tuple(
                                 replace(
                                     step,
-                                    source_provider=source_provider,
-                                    source_message_id=source.provider_message_id,
+                                    source_provider=(
+                                        source_provider
+                                        if step.basis in {"email", "attachment"}
+                                        else step.source_provider
+                                    ),
+                                    source_message_id=(
+                                        source.provider_message_id
+                                        if step.basis in {"email", "attachment"}
+                                        else step.source_message_id
+                                    ),
                                 )
-                                for step in candidate.action_plan
+                                for step in plan_steps
                             ),
                             evidence=candidate.evidence,
                             confidence=candidate.confidence,
@@ -256,6 +304,8 @@ class DigestWorker:
                             source_provider=source_provider,
                             source_email_address=source_email,
                             source_connection_id=run.mailbox_connection_id,
+                            knowledge_citations=knowledge_citations,
+                            retrieval_status=retrieval_status,
                         )
                     )
             items.sort(key=lambda item: _action_item_sort_key(item, clock))
@@ -319,6 +369,7 @@ class DigestWorker:
             "ATTACHMENT_UNSUPPORTED": "Định dạng file chưa được hỗ trợ.",
             "ATTACHMENT_TYPE_MISMATCH": "Loại file không khớp khai báo.",
             "ATTACHMENT_EXTRACTION_FAILED": "Không thể đọc nội dung file.",
+            "ATTACHMENT_NEEDS_OCR": "File PDF không có lớp văn bản và cần OCR.",
         }
         await self._results.save_warning(
             run.id, AttachmentWarning(filename, code, messages.get(code, "File đã bị bỏ qua."))

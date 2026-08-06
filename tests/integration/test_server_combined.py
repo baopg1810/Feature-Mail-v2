@@ -6,6 +6,7 @@ import httpx
 from cryptography.fernet import Fernet
 
 from mail_todo.api.server import create_app
+from mail_todo.config import RuntimeSettings
 from mail_todo.domain import MailboxConnection
 from mail_todo.infrastructure.config import GMAIL_READONLY_SCOPE
 
@@ -31,7 +32,7 @@ def test_combined_run_api_validates_connections_and_keeps_legacy_payload(
         monkeypatch.setenv(name, value)  # type: ignore[attr-defined]
 
     async def scenario() -> None:
-        app = create_app()
+        app = create_app(RuntimeSettings.from_env(values, load_env_file=False))
         async with app.router.lifespan_context(app):
             app.state.combined_worker = NoopCombinedWorker()
             repository = app.state.connection_repository

@@ -178,6 +178,46 @@ Run/queue/result của server local hiện nằm trong memory và mất khi rest
 Combined run giữ kết quả của provider thành công khi provider còn lại lỗi và trả trạng thái
 `partial`. Mỗi action item và action-plan step đều có metadata nguồn Gmail/Outlook.
 
+## Company knowledge RAG
+
+RAG được ghép vào cùng runtime của `mail-todo-api`. `RuntimeSettings` nạp cấu hình một lần và
+`KnowledgeRuntime` dùng chung provider, store, registry, tracer, ingestion và chat cho cả HTTP API,
+mail pipeline và CLI. Pipeline digest thực hiện theo thứ tự:
+
+1. Phân tích mail và attachment để tạo action item, chưa tạo action plan.
+2. Dùng title, summary, incident key và evidence đã giới hạn làm truy vấn hybrid retrieval.
+3. Retrieval các chunk liên quan từ toàn bộ kho tài liệu quy trình, không lọc theo `workspace_id`.
+4. Tổng hợp mail, attachment và procedure chunks thành action plan có citation.
+
+Raw mail và attachment không được index vào Qdrant. Chỉ tài liệu quy trình được upload qua API
+knowledge hoặc CLI mới được lưu và chunk/index.
+
+Khởi động Qdrant, cấu hình các biến `RAG_*` trong `.env`, sau đó đặt:
+
+```dotenv
+RAG_ENABLED=true
+```
+
+Ingest tài liệu bằng CLI:
+
+```powershell
+.\.venv\Scripts\mail-todo-knowledge-ingest.exe .\data\processes
+```
+
+Hoặc upload vào API chung:
+
+```text
+POST /v1/mail-todo/knowledge/documents
+GET  /v1/mail-todo/knowledge/documents
+GET  /v1/mail-todo/knowledge/documents/{document_id}
+POST /v1/mail-todo/knowledge/documents/{document_id}/reindex
+GET  /v1/mail-todo/knowledge/ready
+POST /v1/mail-todo/knowledge/chat
+```
+
+Nếu retrieval hoặc plan generation lỗi cho một action item, digest chuyển thành `partial` nhưng vẫn
+giữ action item; hệ thống không tự tạo procedure step thiếu citation.
+
 ## Streamlit Testing Interface
 
 Dự án cung cấp giao diện trực quan với Streamlit để kiểm thử toàn bộ các tính năng (OAuth, Unread Preview, Digest Runs, Gemini API Key Rotation, và Offline Sandbox Fixture):
@@ -201,4 +241,6 @@ python -m pytest -q
 python -m pip wheel . --no-deps --wheel-dir .build
 ```
 
-Chi tiết sản phẩm và kiến trúc nằm trong [Product Requirements](docs/product_requirements.md), [Technical Spec](docs/technical_spec.md) và các ADR trong [docs/adr](docs/adr).
+Tổng quan kiến trúc hiện tại nằm trong [ARCHITECHTURE.md](ARCHITECHTURE.md). Chi tiết yêu cầu và
+quyết định thiết kế nằm trong [Product Requirements](docs/product_requirements.md),
+[Technical Spec](docs/technical_spec.md) và các ADR trong [docs/adr](docs/adr).

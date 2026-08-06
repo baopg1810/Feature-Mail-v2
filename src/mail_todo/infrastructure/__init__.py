@@ -2,6 +2,7 @@
 
 from .config import GeminiSettings, GmailSettings, GroqSettings, OutlookSettings
 from .connections import SQLiteMailboxConnectionRepository
+from .document_attachment import DocumentAttachmentExtractor
 from .gemini import GeminiActionExtractor, GeminiKeyRotator, GoogleGenAITransport
 from .gmail import GmailConnectionService, GmailMailboxAdapter
 from .groq import GroqActionExtractor
@@ -21,6 +22,7 @@ from .outlook import OutlookConnectionService, OutlookMailboxAdapter
 __all__ = [
     "FakeActionExtractor",
     "FakeMailbox",
+    "DocumentAttachmentExtractor",
     "GeminiActionExtractor",
     "GeminiKeyRotator",
     "GeminiSettings",

@@ -1,0 +1,366 @@
+[
+  {
+    "id": "ADV-001",
+    "type": "adversarial",
+    "question": "Nghe nói hiện nay cá nhân Việt Nam khi mở công ty thì Nhà nước không còn bảo hộ quyền thành lập doanh nghiệp nữa đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Thành lập doanh nghiệp theo quy định của pháp luật là quyền của cá nhân, tổ chức và được Nhà nước bảo hộ.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "Điều 5. Quyền thành lập doanh nghiệp và nghĩa vụ đăng ký doanh nghiệp\n\n1. Thành lập doanh nghiệp theo quy định của pháp luật là quyền của cá nhân, tổ chức và được Nhà nước bảo hộ.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương I",
+          "article": "Điều 5"
+        }
+      }
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ADV-002",
+    "type": "adversarial",
+    "question": "Khi đăng ký doanh nghiệp tư nhân, chủ doanh nghiệp bắt buộc phải nộp bản chính Căn cước công dân cho Phòng Đăng ký kinh doanh giữ lại đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Hồ sơ đăng ký doanh nghiệp tư nhân yêu cầu bản sao giấy tờ pháp lý của cá nhân đối với chủ doanh nghiệp; giấy tờ pháp lý có thể là Thẻ căn cước công dân, Chứng minh nhân dân hoặc Hộ chiếu Việt Nam còn hiệu lực.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "### Điều 21. Hồ sơ đăng ký doanh nghiệp đối với doanh nghiệp tư nhân\n\n1. Giấy đề nghị đăng ký doanh nghiệp.\n2. Bản sao giấy tờ pháp lý của cá nhân đối với chủ doanh nghiệp tư nhân.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương IV",
+          "article": "Điều 21"
+        }
+      },
+      {
+        "golden_truth_context": "### Điều 11. Giấy tờ pháp lý của cá nhân trong hồ sơ đăng ký doanh nghiệp\n\n1. Đối với công dân Việt Nam: Thẻ căn cước công dân hoặc Chứng minh nhân dân hoặc Hộ chiếu Việt Nam còn hiệu lực.\n2. Đối với người nước ngoài: Hộ chiếu nước ngoài hoặc giấy tờ có giá trị thay thế hộ chiếu nước ngoài còn hiệu lực.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương I",
+          "article": "Điều 11"
+        }
+      }
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ADV-003",
+    "type": "adversarial",
+    "question": "Có phải Phòng Đăng ký kinh doanh cấp tỉnh sẽ trực tiếp đứng ra kiểm tra và chịu trách nhiệm về hoạt động tài chính nội bộ của công ty không?",
+    "expected_answer": "Không đúng. Cơ quan đăng ký kinh doanh chịu trách nhiệm về tính hợp lệ của hồ sơ đăng ký doanh nghiệp, không chịu trách nhiệm về những vi phạm pháp luật của doanh nghiệp xảy ra trước và sau khi đăng ký, cũng như không giải quyết tranh chấp nội bộ công ty. Việc kiểm tra chỉ thực hiện theo nội dung trong hồ sơ đăng ký.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "3. Cơ quan đăng ký kinh doanh chịu trách nhiệm về tính hợp lệ của hồ sơ đăng ký doanh nghiệp, không chịu trách nhiệm về những vi phạm pháp luật của doanh nghiệp xảy ra trước và sau khi đăng ký doanh nghiệp.\n4. Cơ quan đăng ký kinh doanh không giải quyết tranh chấp giữa các thành viên, cổ đông của công ty với nhau hoặc với tổ chức, cá nhân khác hoặc giữa doanh nghiệp với tổ chức, cá nhân khác.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương I",
+          "article": "Điều 4"
+        }
+      },
+      {
+        "golden_truth_context": "### Điều 15. Nhiệm vụ, quyền hạn của Phòng Đăng ký kinh doanh\n\n1. Phòng đăng ký kinh doanh trực tiếp nhận hồ sơ đăng ký doanh nghiệp; chịu trách nhiệm về tính hợp lệ của hồ sơ đăng ký doanh nghiệp; cấp hoặc từ chối cấp đăng ký doanh nghiệp.\n2. Hướng dẫn doanh nghiệp và người thành lập doanh nghiệp về hồ sơ, trình tự, thủ tục đăng ký doanh nghiệp; hướng dẫn Cơ quan đăng ký kinh doanh cấp huyện về hồ sơ, trình tự, thủ tục đăng ký hộ kinh doanh.\n3. Phối hợp xây dựng, quản lý, vận hành Hệ thống thông tin quốc gia về đăng ký doanh nghiệp; thực hiện việc chuẩn hóa dữ liệu, cập nhật dữ liệu đăng ký doanh nghiệp tại địa phương vào Cơ sở dữ liệu quốc gia về đăng ký doanh nghiệp.\n4. Cung cấp thông tin về đăng ký doanh nghiệp lưu giữ tại Cơ sở dữ liệu quốc gia về đăng ký doanh nghiệp trong phạm vi địa phương quản lý cho Ủy ban nhân dân cấp tỉnh, Cơ quan quản lý thuế tại địa phương và theo yêu cầu của Cơ quan phòng, chống rửa tiền thuộc Ngân hàng Nhà nước Việt Nam, các cơ quan có liên quan và các tổ chức, cá nhân theo quy định của pháp luật.\n5. Yêu cầu doanh nghiệp báo cáo về việc tuân thủ các quy định của Luật Doanh nghiệp theo quy định tại điểm c khoản 1 Điều 216 Luật Doanh nghiệp.\n6. Trực tiếp hoặc đề nghị cơ quan nhà nước có thẩm quyền kiểm tra, giám sát doanh nghiệp theo nội dung trong hồ sơ đăng ký doanh nghiệp.\n7. Kiểm tra, giám sát Cơ quan đăng ký kinh doanh cấp huyện trong việc thực hiện nhiệm vụ, quyền hạn về đăng ký hộ kinh doanh.\n8. Yêu cầu doanh nghiệp tạm ngừng kinh doanh ngành, nghề đầu tư kinh doanh có điều kiện, ngành nghề tiếp cận thị trường có điều kiện đối với nhà đầu tư nước ngoài theo quy định tại khoản 1 Điều 67 Nghị định này.\n9. Thu hồi Giấy chứng nhận đăng ký doanh nghiệp, Giấy chứng nhận đăng ký hoạt động chi nhánh, văn phòng đại diện theo quy định pháp luật.\n10. Đăng ký kinh doanh cho tổ chức, cá nhân khác theo quy định của pháp luật.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương II",
+          "article": "Điều 15"
+        }
+      }
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ADV-004",
+    "type": "adversarial",
+    "question": "Công ty tôi muốn đặt tên trùng hoàn toàn với tên của một doanh nghiệp khác đã đăng ký trước đó có được không?",
+    "expected_answer": "Thông tin này không chính xác. Không được đăng ký tên doanh nghiệp trùng hoặc gây nhầm lẫn với tên doanh nghiệp khác đã đăng ký trên phạm vi toàn quốc, trừ doanh nghiệp đã giải thể hoặc đã có quyết định có hiệu lực của Tòa án tuyên bố phá sản.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "Điều 18. Đăng ký tên doanh nghiệp\n\n1. Người thành lập doanh nghiệp hoặc doanh nghiệp không được đăng ký tên doanh nghiệp trùng hoặc gây nhầm lẫn với tên của doanh nghiệp khác đã đăng ký trong Cơ sở dữ liệu quốc gia về đăng ký doanh nghiệp trên phạm vi toàn quốc, trừ những doanh nghiệp đã giải thể hoặc đã có quyết định có hiệu lực của Tòa án tuyên bố doanh nghiệp bị phá sản.\n2. Phòng Đăng ký kinh doanh có quyền chấp thuận hoặc từ chối tên dự kiến đăng ký của doanh nghiệp theo quy định của pháp luật. Để tránh tên doanh nghiệp bị trùng, nhầm và vi phạm quy định về đặt tên doanh nghiệp, ý kiến Phòng Đăng ký kinh doanh là quyết định cuối cùng.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương III",
+          "article": "Điều 18"
+        }
+      }
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ADV-005",
+    "type": "adversarial",
+    "question": "Hồ sơ đăng ký thành lập công ty TNHH hai thành viên trở lên nghe nói không cần soạn thảo Điều lệ công ty có đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Hồ sơ đăng ký thành lập công ty TNHH hai thành viên trở lên bắt buộc phải có Điều lệ công ty.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "Điều 23. Hồ sơ đăng ký doanh nghiệp đối với công ty trách nhiệm hữu hạn hai thành viên trở lên, công ty cổ phần\n\n1. Giấy đề nghị đăng ký doanh nghiệp.\n2. Điều lệ công ty.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương IV",
+          "article": "Điều 23"
+        }
+      }
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ADV-006",
+    "type": "adversarial",
+    "question": "Thành lập doanh nghiệp xã hội thì không cần nộp Cam kết thực hiện mục tiêu xã hội, môi trường đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Khi đăng ký thành lập doanh nghiệp xã hội, kèm theo hồ sơ bắt buộc phải có Cam kết thực hiện mục tiêu xã hội, môi trường do những người theo quy định ký.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "Điều 28. Hồ sơ, trình tự, thủ tục đăng ký doanh nghiệp đối với doanh nghiệp xã hội\n\n1. Hồ sơ, trình tự, thủ tục đăng ký thành lập doanh nghiệp xã hội, chi nhánh, văn phòng đại diện, địa điểm kinh doanh của doanh nghiệp xã hội thực hiện theo quy định tại Nghị định này tương ứng với từng loại hình doanh nghiệp. Kèm theo hồ sơ phải có Cam kết thực hiện mục tiêu xã hội, môi trường do những người sau đây ký:",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương IV",
+          "article": "Điều 28"
+        }
+      }
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ADV-007",
+    "type": "adversarial",
+    "question": "Ngành nghề chưa có trong Hệ thống ngành kinh tế Việt Nam thì Cơ quan đăng ký kinh doanh bắt buộc phải từ chối ghi nhận, kể cả khi ngành đó không bị cấm, đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Cơ quan đăng ký kinh doanh có thể xem xét ghi nhận ngành, nghề chưa có trong Hệ thống ngành kinh tế Việt Nam và chưa được quy định tại văn bản khác nếu ngành, nghề đó không thuộc ngành, nghề cấm đầu tư kinh doanh.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "5. Đối với những ngành, nghề kinh doanh không có trong Hệ thống ngành kinh tế Việt Nam và chưa được quy định tại các văn bản quy phạm pháp luật khác thì Cơ quan đăng ký kinh doanh xem xét ghi nhận ngành, nghề kinh doanh này vào Cơ sở dữ liệu quốc gia về đăng ký doanh nghiệp nếu không thuộc ngành, nghề cấm đầu tư kinh doanh, đồng thời thông báo cho Bộ Kế hoạch và Đầu tư (Tổng cục Thống kê) để bổ sung ngành, nghề kinh doanh mới.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương I",
+          "article": "Điều 7"
+        }
+      }
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ADV-008",
+    "type": "adversarial",
+    "question": "Công ty chuyển trụ sở sang địa chỉ mới thì chỉ cần tự đổi biển hiệu chứ không phải làm thủ tục thông báo với cơ quan đăng ký phải không?",
+    "expected_answer": "Thông tin này không chính xác. Khi chuyển địa chỉ trụ sở chính, doanh nghiệp bắt buộc phải gửi hồ sơ đăng ký thay đổi nội dung đăng ký doanh nghiệp đến Phòng Đăng ký kinh doanh nơi đặt trụ sở mới.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "2. Trường hợp chuyển địa chỉ trụ sở chính, doanh nghiệp gửi hồ sơ đăng ký thay đổi nội dung đăng ký doanh nghiệp đến Phòng Đăng ký kinh doanh nơi đặt trụ sở mới. Hồ sơ bao gồm các giấy tờ sau đây:\na) Thông báo thay đổi nội dung đăng ký doanh nghiệp do người đại diện theo pháp luật của doanh nghiệp ký;\nb) Nghị quyết, quyết định của chủ sở hữu công ty đối với công ty trách nhiệm hữu hạn một thành viên; nghị quyết, quyết định và bản sao biên bản họp của Hội đồng thành viên đối với công ty trách nhiệm hữu hạn hai thành viên trở lên, công ty hợp danh, của Đại hội đồng cổ đông đối với công ty cổ phần về việc chuyển địa chỉ trụ sở chính của doanh nghiệp.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương VI",
+          "article": "Điều 47"
+        }
+      }
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ADV-009",
+    "type": "adversarial",
+    "question": "Nộp hồ sơ qua mạng bằng Tài khoản đăng ký kinh doanh thì doanh nghiệp không phải chịu trách nhiệm về thông tin kê khai đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Cá nhân được cấp Tài khoản đăng ký kinh doanh chịu trách nhiệm trước pháp luật về tính chính xác, hợp pháp của các thông tin đăng ký để được cấp Tài khoản đăng ký kinh doanh và việc sử dụng Tài khoản đăng ký kinh doanh.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "3. Một Tài khoản đăng ký kinh doanh chỉ được cấp cho một cá nhân. Cá nhân được cấp Tài khoản đăng ký kinh doanh chịu trách nhiệm trước pháp luật về tính chính xác, hợp pháp của các thông tin đăng ký để được cấp Tài khoản đăng ký kinh doanh và việc sử dụng Tài khoản đăng ký kinh doanh.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương V",
+          "article": "Điều 42"
+        }
+      }
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ADV-010",
+    "type": "adversarial",
+    "question": "Doanh nghiệp khi làm thủ tục đổi tên mới thì toàn bộ nợ cũ và hợp đồng cũ của tên công ty trước đây sẽ bị vô hiệu hóa đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Việc thay đổi tên doanh nghiệp không làm thay đổi quyền và nghĩa vụ của doanh nghiệp.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "3. Việc thay đổi tên doanh nghiệp không làm thay đổi quyền và nghĩa vụ của doanh nghiệp.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương VI",
+          "article": "Điều 48"
+        }
+      }
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ADV-011",
+    "type": "adversarial",
+    "question": "Người đại diện theo pháp luật của công ty thay đổi số Căn cước công dân thì không cần đăng ký cập nhật lại với cơ quan đăng ký kinh doanh đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Doanh nghiệp có nghĩa vụ thực hiện cập nhật, bổ sung thông tin trong Giấy chứng nhận đăng ký doanh nghiệp, hồ sơ đăng ký doanh nghiệp khi có thay đổi các thông tin (bao gồm thông tin giấy tờ pháp lý của cá nhân người đại diện theo pháp luật) đến Phòng Đăng ký kinh doanh nơi doanh nghiệp đặt trụ sở chính.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "2. Doanh nghiệp có nghĩa vụ thực hiện việc cập nhật, bổ sung thông tin trong Giấy chứng nhận đăng ký doanh nghiệp, hồ sơ đăng ký doanh nghiệp theo quy định tại khoản 3 Điều 8 Luật Doanh nghiệp, như sau:\na) Trường hợp doanh nghiệp cập nhật, bổ sung các thông tin trong hồ sơ đăng ký doanh nghiệp làm thay đổi nội dung Giấy chứng nhận đăng ký doanh nghiệp nhưng không thuộc các trường hợp đăng ký thay đổi nội dung đăng ký doanh nghiệp quy định từ Điều 47 đến Điều 55 Nghị định này, doanh nghiệp gửi thông báo đề nghị cập nhật, bổ sung thông tin đăng ký doanh nghiệp đến Phòng Đăng ký kinh doanh nơi doanh nghiệp đặt trụ sở chính. Phòng Đăng ký kinh doanh nhận thông báo, xem xét tính hợp lệ và cấp Giấy chứng nhận đăng ký doanh nghiệp cho doanh nghiệp;",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương VI",
+          "article": "Điều 63"
+        }
+      }
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ADV-012",
+    "type": "adversarial",
+    "question": "Doanh nghiệp muốn tạm ngừng kinh doanh 6 tháng thì cứ thế đóng cửa nghỉ, không cần thông báo cho Phòng Đăng ký kinh doanh đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Doanh nghiệp bắt buộc phải gửi thông báo đến Phòng Đăng ký kinh doanh nơi doanh nghiệp đặt trụ sở chậm nhất 03 ngày làm việc trước ngày tạm ngừng kinh doanh.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "Điều 66. Đăng ký tạm ngừng kinh doanh, tiếp tục kinh doanh trước thời hạn đã thông báo đối với doanh nghiệp, chi nhánh, văn phòng đại diện, địa điểm kinh doanh\n\n1. Trường hợp doanh nghiệp, chi nhánh, văn phòng đại diện, địa điểm kinh doanh tạm ngừng kinh doanh hoặc tiếp tục kinh doanh trước thời hạn đã thông báo, doanh nghiệp gửi thông báo đến Phòng Đăng ký kinh doanh nơi doanh nghiệp, chi nhánh, văn phòng đại diện, địa điểm kinh doanh đặt trụ sở chậm nhất 03 ngày làm việc trước ngày tạm ngừng kinh doanh hoặc tiếp tục kinh doanh trước thời hạn đã thông báo.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương VII",
+          "article": "Điều 66"
+        }
+      }
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ADV-013",
+    "type": "adversarial",
+    "question": "Pháp luật quy định hộ kinh doanh không có quyền tạm ngừng kinh doanh mà phải làm thủ tục giải thể luôn đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Hộ kinh doanh có quyền tạm ngừng kinh doanh và chỉ cần gửi thông báo bằng văn bản cho Cơ quan đăng ký kinh doanh cấp huyện nơi hộ kinh doanh đã đăng ký ít nhất 03 ngày làm việc trước khi tạm ngừng kinh doanh.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "2. Trường hợp hộ kinh doanh tạm ngừng kinh doanh, tiếp tục kinh doanh trước thời hạn đã thông báo, hộ kinh doanh gửi thông báo bằng văn bản cho Cơ quan đăng ký kinh doanh cấp huyện nơi hộ kinh doanh đã đăng ký ít nhất 03 ngày làm việc trước khi tạm ngừng kinh doanh hoặc tiếp tục kinh doanh trước thời hạn đã thông báo.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương VIII",
+          "article": "Điều 91"
+        }
+      }
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ADV-014",
+    "type": "adversarial",
+    "question": "Chủ hộ kinh doanh bán lại hộ kinh doanh cho người khác thì người mua cứ thế kinh doanh, không cần nộp hồ sơ thay đổi chủ hộ đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Trường hợp thay đổi chủ hộ kinh doanh do bán hộ kinh doanh, hộ kinh doanh phải gửi hồ sơ thông báo thay đổi chủ hộ kinh doanh đến Cơ quan đăng ký kinh doanh cấp huyện nơi đã đăng ký (gồm Thông báo do hai bên ký và Hợp đồng mua bán hoặc giấy tờ chứng minh hoàn tất mua bán).",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "### Điều 90. Đăng ký thay đổi nội dung đăng ký hộ kinh doanh\n\n1. Chủ hộ kinh doanh có trách nhiệm đăng ký thay đổi nội dung Giấy chứng nhận đăng ký hộ kinh doanh với Cơ quan đăng ký kinh doanh trong thời hạn 10 ngày kể từ ngày có thay đổi.\n2. Khi thay đổi nội dung đăng ký hộ kinh doanh, trừ các trường hợp quy định tại khoản 3 và khoản 4 Điều này, hộ kinh doanh gửi hồ sơ thông báo thay đổi nội dung đăng ký hộ kinh doanh đến Cơ quan đăng ký kinh doanh cấp huyện nơi đã đăng ký. Hồ sơ bao gồm các giấy tờ sau đây:\na) Thông báo thay đổi nội dung đăng ký hộ kinh doanh do chủ hộ kinh doanh ký;\nb) Bản sao biên bản họp thành viên hộ gia đình về việc đăng ký thay đổi nội dung đăng ký hộ kinh doanh đối với trường hợp các thành viên hộ gia đình đăng ký hộ kinh doanh.\n3. Trường hợp thay đổi chủ hộ kinh doanh thì hộ kinh doanh gửi hồ sơ thông báo thay đổi nội dung đăng ký hộ kinh doanh đến Cơ quan đăng ký kinh doanh cấp huyện nơi đã đăng ký. Hồ sơ bao gồm các giấy tờ sau đây:\na) Thông báo thay đổi chủ hộ kinh doanh do chủ hộ kinh doanh cũ và chủ hộ kinh doanh mới ký hoặc do chủ hộ kinh doanh mới ký trong trường hợp thay đổi chủ hộ kinh doanh do thừa kế;\nb) Hợp đồng mua bán hoặc các giấy tờ chứng minh hoàn tất việc mua bán trong trường hợp bán hộ kinh doanh; hợp đồng tặng cho đối với trường hợp tặng cho hộ kinh doanh; bản sao văn bản xác nhận quyền thừa kế hợp pháp của người thừa kế trong trường hợp thay đổi chủ hộ kinh doanh do thừa kế;\nc) Bản sao biên bản họp thành viên hộ gia đình về việc thay đổi chủ hộ kinh doanh đối với trường hợp các thành viên hộ gia đình đăng ký hộ kinh doanh;\nd) Bản sao văn bản ủy quyền của thành viên hộ gia đình cho một thành viên làm chủ hộ kinh doanh đối với trường hợp các thành viên hộ gia đình đăng ký hộ kinh doanh.\nSau khi bán, tặng cho, thừa kế hộ kinh doanh, hộ kinh doanh vẫn phải chịu trách nhiệm về các khoản nợ và nghĩa vụ tài sản khác của hộ kinh doanh phát sinh trong thời gian trước ngày chuyển giao hộ kinh doanh, trừ trường hợp hộ kinh doanh, người mua, người được tặng cho, người thừa kế và chủ nợ của hộ kinh doanh có thỏa thuận khác.\n4. Trường hợp hộ kinh doanh chuyển địa chỉ trụ sở sang quận, huyện, thị xã, thành phố thuộc tỉnh khác nơi hộ kinh doanh đã đăng ký, hộ kinh doanh gửi hồ sơ thông báo thay đổi địa chỉ đến Cơ quan đăng ký kinh doanh cấp huyện nơi dự định đặt trụ sở mới. Hồ sơ phải có bản sao các giấy tờ sau đây:\na) Thông báo thay đổi nội dung đăng ký hộ kinh doanh do chủ hộ kinh doanh ký;\nb) Bản sao biên bản họp thành viên hộ gia đình về việc đăng ký thay đổi địa chỉ trụ sở đối với trường hợp các thành viên hộ gia đình đăng ký hộ kinh doanh;\nc) Bản sao giấy tờ pháp lý của cá nhân đối với chủ hộ kinh doanh, thành viên hộ gia đình đăng ký hộ kinh doanh trong trường hợp các thành viên hộ gia đình đăng ký hộ kinh doanh.\n5. Khi tiếp nhận hồ sơ, Cơ quan đăng ký kinh doanh cấp huyện trao Giấy biên nhận và cấp Giấy chứng nhận đăng ký hộ kinh doanh cho hộ kinh doanh trong thời hạn 03 ngày làm việc kể từ ngày nhận được hồ sơ hợp lệ. Trường hợp hồ sơ không hợp lệ, Cơ quan đăng ký kinh doanh cấp huyện thông báo rõ nội dung cần sửa đổi, bổ sung bằng văn bản cho hộ kinh doanh trong thời hạn 03 ngày làm việc kể từ ngày tiếp nhận hồ sơ.\nTrong thời hạn 03 ngày làm việc kể từ ngày cấp Giấy chứng nhận đăng ký hộ kinh doanh trong trường hợp hộ kinh doanh đăng ký thay đổi địa chỉ trụ sở, Cơ quan đăng ký kinh doanh cấp huyện nơi hộ kinh doanh đặt địa chỉ mới phải thông báo đến Cơ quan đăng ký kinh doanh nơi trước đây hộ kinh doanh đã đăng ký.\n6. Khi được cấp Giấy chứng nhận đăng ký hộ kinh doanh mới trong trường hợp đăng ký thay đổi nội dung đăng ký hộ kinh doanh, hộ kinh doanh phải nộp lại Giấy chứng nhận đăng ký hộ kinh doanh cũ.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương VIII",
+          "article": "Điều 90"
+        }
+      }
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ADV-015",
+    "type": "adversarial",
+    "question": "Khi bị thu hồi Giấy chứng nhận đăng ký hộ kinh doanh thì chủ hộ vẫn được giữ lại giấy gốc mà không bị tịch thu đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Sau khi có quyết định thu hồi Giấy chứng nhận đăng ký hộ kinh doanh, hộ kinh doanh phải thực hiện thủ tục chấm dứt hoạt động, trong đó hồ sơ chấm dứt bắt buộc phải có bản gốc Giấy chứng nhận đăng ký hộ kinh doanh để nộp lại.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "### Điều 93. Thu hồi Giấy chứng nhận đăng ký hộ kinh doanh\n\n1. Hộ kinh doanh bị thu hồi Giấy chứng nhận đăng ký hộ kinh doanh trong các trường hợp sau:\na) Nội dung kê khai trong hồ sơ đăng ký hộ kinh doanh là giả mạo;\nb) Ngừng hoạt động kinh doanh quá 06 tháng liên tục mà không thông báo với Cơ quan đăng ký kinh doanh cấp huyện nơi đăng ký và Cơ quan thuế;\nc) Kinh doanh ngành, nghề bị cấm;\nd) Hộ kinh doanh do những người không được quyền thành lập hộ kinh doanh thành lập;\nđ) Hộ kinh doanh không gửi báo cáo theo quy định tại khoản 6 Điều 16 Nghị định này đến Cơ quan đăng ký kinh doanh cấp huyện trong thời hạn 03 tháng kể từ ngày hết hạn gửi báo cáo hoặc có yêu cầu bằng văn bản;\ne) Trường hợp khác theo quyết định của Tòa án, đề nghị của cơ quan có thẩm quyền theo quy định của luật.\n2. Trường hợp nội dung kê khai trong hồ sơ đăng ký thành lập hộ kinh doanh là giả mạo, Cơ quan đăng ký kinh doanh cấp huyện ra thông báo về hành vi vi phạm của hộ kinh doanh và ra quyết định thu hồi Giấy chứng nhận đăng ký hộ kinh doanh.\nTrường hợp hồ sơ đăng ký thay đổi nội dung đăng ký hộ kinh doanh là giả mạo thì Cơ quan đăng ký kinh doanh cấp huyện ra thông báo về hành vi vi phạm của hộ kinh doanh và hủy bỏ những thay đổi trong nội dung đăng ký hộ kinh doanh được thực hiện trên cơ sở các thông tin giả mạo và cấp Giấy chứng nhận đăng ký hộ kinh doanh trên cơ sở hồ sơ hợp lệ gần nhất trước đó, đồng thời thông báo cho cơ quan có thẩm quyền để xem xét, xử lý theo quy định của pháp luật. Cơ quan đăng ký kinh doanh cấp huyện yêu cầu hộ kinh doanh làm lại hồ sơ để được xem xét cấp Giấy chứng nhận đăng ký hộ kinh doanh. Hộ kinh doanh có thể gộp các nội dung thay đổi hợp pháp của các lần đăng ký thay đổi sau đó trong một bộ hồ sơ để được cấp một lần đăng ký thay đổi mới.\n3. Trường hợp hộ kinh doanh ngừng hoạt động kinh doanh quá 06 tháng liên tục mà không thông báo với Cơ quan đăng ký kinh doanh cấp huyện nơi đăng ký hoặc không gửi báo cáo theo quy định tại điểm đ khoản 1 Điều này thì Cơ quan đăng ký kinh doanh cấp huyện thông báo bằng văn bản về hành vi vi phạm và yêu cầu chủ hộ kinh doanh đến Cơ quan đăng ký kinh doanh cấp huyện để giải trình. Sau thời hạn 10 ngày làm việc kể từ ngày kết thúc thời hạn ghi trong thông báo mà người được yêu cầu không đến hoặc giải trình không được chấp thuận thì Cơ quan đăng ký kinh doanh cấp huyện ra quyết định thu hồi Giấy chứng nhận đăng ký hộ kinh doanh. Cơ quan đăng ký kinh doanh cấp huyện có trách nhiệm phối hợp với các cơ quan quản lý nhà nước có liên quan trong việc xem xét nội dung giải trình của hộ kinh doanh.\n4. Trường hợp hộ kinh doanh kinh doanh ngành, nghề bị cấm thì Cơ quan đăng ký kinh doanh cấp huyện ra thông báo về hành vi vi phạm và ra quyết định thu hồi Giấy chứng nhận đăng ký hộ kinh doanh.\n5. Trường hợp hộ kinh doanh được thành lập bởi những người không được quyền thành lập hộ kinh doanh thì:\na) Nếu hộ kinh doanh do một cá nhân thành lập và cá nhân đó không được quyền thành lập hộ kinh doanh thì Cơ quan đăng ký kinh doanh cấp huyện ra thông báo về hành vi vi phạm và ban hành quyết định thu hồi Giấy chứng nhận đăng ký hộ kinh doanh;\nb) Nếu hộ kinh doanh do thành viên hộ gia đình thành lập và có thành viên không được quyền thành lập hộ kinh doanh thì Cơ quan đăng ký kinh doanh cấp huyện ra thông báo yêu cầu hộ kinh doanh đăng ký thay đổi cá nhân đó trong thời hạn 15 ngày làm việc kể từ ngày thông báo. Nếu quá thời hạn trên mà hộ kinh doanh không đăng ký thay đổi thì Cơ quan đăng ký kinh doanh cấp huyện ra thông báo về hành vi vi phạm và ra quyết định thu hồi Giấy chứng nhận đăng ký hộ kinh doanh.\n6. Trường hợp Tòa án quyết định thu hồi Giấy chứng nhận đăng ký hộ kinh doanh, Cơ quan đăng ký kinh doanh cấp huyện ra quyết định thu hồi Giấy chứng nhận đăng ký hộ kinh doanh trên cơ sở quyết định của Tòa án trong thời hạn 03 ngày làm việc kể từ ngày nhận được quyết định của Tòa án.\n7. Trường hợp Cơ quan đăng ký kinh doanh cấp huyện nhận được văn bản đề nghị thu hồi Giấy chứng nhận đăng ký hộ kinh doanh của cơ quan nhà nước có thẩm quyền theo quy định của luật, trong thời hạn 10 ngày kể từ ngày nhận được văn bản đề nghị thu hồi Giấy chứng nhận đăng ký hộ kinh doanh, Cơ quan đăng ký kinh doanh cấp huyện thực hiện thu hồi Giấy chứng nhận đăng ký hộ kinh doanh theo trình tự, thủ tục quy định tại khoản 3 Điều này.\n8. Sau khi có quyết định thu hồi Giấy chứng nhận đăng ký hộ kinh doanh, hộ kinh doanh phải thực hiện thủ tục chấm dứt hoạt động theo quy định tại Điều 92 Nghị định này, trừ trường hợp hộ kinh doanh bị thu hồi Giấy chứng nhận đăng ký hộ kinh doanh để thực hiện biện pháp cưỡng chế nợ thuế theo đề nghị của Cơ quan quản lý thuế.\n9. Trường hợp Cơ quan đăng ký kinh doanh cấp huyện nhận được văn bản của Cơ quan quản lý thuế đề nghị hủy bỏ quyết định thu hồi và khôi phục lại Giấy chứng nhận đăng ký hộ kinh doanh sau khi hộ kinh doanh bị thu hồi Giấy chứng nhận đăng ký hộ kinh doanh do cưỡng chế nợ thuế, Cơ quan đăng ký kinh doanh cấp huyện ra quyết định hủy bỏ quyết định thu hồi và khôi phục lại Giấy chứng nhận đăng ký hộ kinh doanh cho hộ kinh doanh trong thời hạn 03 ngày làm việc kể từ ngày nhận được văn bản đề nghị.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương VIII",
+          "article": "Điều 93"
+        }
+      },
+      {
+        "golden_truth_context": "### Điều 92. Chấm dứt hoạt động hộ kinh doanh\n\n1. Khi chấm dứt hoạt động kinh doanh, hộ kinh doanh phải gửi thông báo về việc chấm dứt hoạt động hộ kinh doanh đến Cơ quan đăng ký kinh doanh cấp huyện nơi đã đăng ký. Kèm theo thông báo phải có các giấy tờ sau đây:\na) Thông báo về việc chấm dứt hiệu lực mã số thuế của Cơ quan thuế;\nb) Bản sao biên bản họp thành viên hộ gia đình về việc chấm dứt hoạt động hộ kinh doanh đối với trường hợp các thành viên hộ gia đình đăng ký hộ kinh doanh;\nc) Bản gốc Giấy chứng nhận đăng ký hộ kinh doanh.\n2. Hộ kinh doanh có trách nhiệm thanh toán đầy đủ các khoản nợ, gồm cả nợ thuế và nghĩa vụ tài chính chưa thực hiện trước khi nộp hồ sơ chấm dứt hoạt động hộ kinh doanh, trừ trường hợp hộ kinh doanh và chủ nợ có thỏa thuận khác. Cơ quan đăng ký kinh doanh cấp huyện xem xét tính hợp lệ của hồ sơ và ra thông báo về việc chấm dứt hoạt động của hộ kinh doanh cho hộ kinh doanh.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương VIII",
+          "article": "Điều 92"
+        }
+      }
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "id": "ADV-016",
+    "type": "adversarial",
+    "question": "Nghị định 01/2021/NĐ-CP ban hành ra nhưng Nghị định 78/2015/NĐ-CP trước đây vẫn còn hiệu lực thi hành song song đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Nghị định 01/2021/NĐ-CP có hiệu lực thi hành từ ngày 04 tháng 01 năm 2021 và thay thế hoàn toàn Nghị định 78/2015/NĐ-CP cũng như Nghị định 108/2018/NĐ-CP.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "Điều 100. Hiệu lực thi hành\n\n1. Nghị định này có hiệu lực từ ngày 04 tháng 01 năm 2021.\n2. Nghị định này thay thế Nghị định số 78/2015/NĐ-CP ngày 14 tháng 9 năm 2015 của Chính phủ về đăng ký doanh nghiệp và Nghị định số 108/2018/NĐ-CP ngày 23 tháng 8 năm 2018 của Chính phủ sửa đổi, bổ sung một số điều của Nghị định số 78/2015/NĐ-CP ngày 14 tháng 9 năm 2015 của Chính phủ về đăng ký doanh nghiệp.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương IX",
+          "article": "Điều 100"
+        }
+      }
+    ],
+    "difficulty": "easy"
+  },
+  {
+    "type": "adversarial",
+    "question": "Mã số địa điểm kinh doanh đồng thời cũng là mã số thuế của địa điểm đó đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Mã số địa điểm kinh doanh gồm 5 chữ số và không phải là mã số thuế của địa điểm kinh doanh.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "6. Mã số địa điểm kinh doanh là mã số gồm 5 chữ số được cấp theo số thứ tự từ 00001 đến 99999. Mã số này không phải là mã số thuế của địa điểm kinh doanh.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương I",
+          "article": "Điều 8"
+        }
+      }
+    ],
+    "difficulty": "easy",
+    "id": "ADV-017"
+  },
+  {
+    "type": "adversarial",
+    "question": "Hồ sơ đăng ký doanh nghiệp qua mạng chỉ được tải lên dưới định dạng PDF, dùng file DOC hoặc DOCX là bị từ chối đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Văn bản điện tử trong hồ sơ có thể ở định dạng .doc, .docx hoặc .pdf.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "2. Văn bản điện tử là văn bản dưới dạng thông điệp dữ liệu được tạo lập hoặc được số hóa từ văn bản giấy và thể hiện chính xác, toàn vẹn nội dung của văn bản giấy. Văn bản điện tử có thể định dạng “.doc” hoặc “.docx” hoặc “.pdf”.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương V",
+          "article": "Điều 43"
+        }
+      }
+    ],
+    "difficulty": "easy",
+    "id": "ADV-018"
+  },
+  {
+    "type": "adversarial",
+    "question": "Một Tài khoản đăng ký kinh doanh có thể cấp chung cho nhiều nhân viên trong công ty để cùng sử dụng đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Một Tài khoản đăng ký kinh doanh chỉ được cấp cho một cá nhân, và cá nhân đó chịu trách nhiệm trước pháp luật về thông tin đăng ký và việc sử dụng tài khoản.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "3. Một Tài khoản đăng ký kinh doanh chỉ được cấp cho một cá nhân. Cá nhân được cấp Tài khoản đăng ký kinh doanh chịu trách nhiệm trước pháp luật về tính chính xác, hợp pháp của các thông tin đăng ký để được cấp Tài khoản đăng ký kinh doanh và việc sử dụng Tài khoản đăng ký kinh doanh.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương V",
+          "article": "Điều 42"
+        }
+      }
+    ],
+    "difficulty": "easy",
+    "id": "ADV-019"
+  },
+  {
+    "type": "adversarial",
+    "question": "Hộ kinh doanh được đặt tên riêng có cụm từ “công ty” miễn là tên đó chưa trùng trong huyện đúng không?",
+    "expected_answer": "Thông tin này không chính xác. Hộ kinh doanh không được sử dụng các cụm từ “công ty”, “doanh nghiệp” để đặt tên hộ kinh doanh, dù tên riêng chưa trùng.",
+    "golden_truth_contexts": [
+      {
+        "golden_truth_context": "3. Hộ kinh doanh không được sử dụng các cụm từ “công ty”, “doanh nghiệp” để đặt tên hộ kinh doanh.\n4. Tên riêng hộ kinh doanh không được trùng với tên riêng của hộ kinh doanh đã đăng ký trong phạm vi cấp huyện.",
+        "golden_metadata": {
+          "doc_id": "01_2021_ND-CP_283247.md",
+          "chapter": "Chương VIII",
+          "article": "Điều 88"
+        }
+      }
+    ],
+    "difficulty": "easy",
+    "id": "ADV-020"
+  }
+]

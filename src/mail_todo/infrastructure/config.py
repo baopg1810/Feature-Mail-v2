@@ -61,8 +61,8 @@ class GmailSettings:
             scopes=scopes,
             connection_db_path=Path(
                 environ.get(
-                    "MAILBOX_CONNECTION_DB_PATH",
-                    environ.get("GMAIL_CONNECTION_DB_PATH", ".data/mail_todo.db"),
+                    "GMAIL_CONNECTION_DB_PATH",
+                    environ.get("MAILBOX_CONNECTION_DB_PATH", ".data/mail_todo.db"),
                 )
             ),
             token_encryption_key=encryption_key,
@@ -114,8 +114,8 @@ class OutlookSettings:
             scopes=scopes,
             connection_db_path=Path(
                 environ.get(
-                    "MAILBOX_CONNECTION_DB_PATH",
-                    environ.get("GMAIL_CONNECTION_DB_PATH", ".data/mail_todo.db"),
+                    "MICROSOFT_CONNECTION_DB_PATH",
+                    environ.get("MAILBOX_CONNECTION_DB_PATH", ".data/mail_todo.db"),
                 )
             ),
             token_encryption_key=_required_secret(environ, "TOKEN_ENCRYPTION_KEY"),

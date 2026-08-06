@@ -10,6 +10,7 @@ from mail_todo.domain import (
     EmailEnvelope,
     EvidenceRef,
     ExtractedAttachment,
+    KnowledgeCitation,
 )
 
 
@@ -69,3 +70,21 @@ class EmailExtraction:
 @dataclass(frozen=True, slots=True)
 class ExtractionBatch:
     emails: tuple[EmailExtraction, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class RetrievedKnowledgeChunk:
+    chunk_id: str
+    document_id: str
+    document_version: int
+    source_name: str
+    section: str | None
+    text: str
+    score: float
+
+
+@dataclass(frozen=True, slots=True)
+class GeneratedActionPlan:
+    steps: tuple[ActionPlanStep, ...]
+    citations: tuple[KnowledgeCitation, ...]
+    retrieval_status: str = "succeeded"

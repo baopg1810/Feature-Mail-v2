@@ -17,7 +17,15 @@ from mail_todo.domain import (
     RunStatus,
 )
 
-from .contracts import ExtractionBatch, ExtractionLimits, SearchPage, ThreadContext
+from .contracts import (
+    ExtractedAction,
+    ExtractionBatch,
+    ExtractionLimits,
+    GeneratedActionPlan,
+    RetrievedKnowledgeChunk,
+    SearchPage,
+    ThreadContext,
+)
 
 
 class MailboxPort(Protocol):
@@ -61,6 +69,27 @@ class ActionExtractorPort(Protocol):
     async def extract(
         self, user_timezone: str, current_time: datetime, threads: Sequence[ThreadContext]
     ) -> ExtractionBatch: ...
+
+
+class KnowledgeRetrieverPort(Protocol):
+    async def retrieve(
+        self,
+        query: str,
+        *,
+        user_id: str,
+        limit: int,
+    ) -> Sequence[RetrievedKnowledgeChunk]: ...
+
+
+class ActionPlanGeneratorPort(Protocol):
+    async def generate(
+        self,
+        *,
+        action: ExtractedAction,
+        source: EmailEnvelope,
+        thread: ThreadContext,
+        knowledge: Sequence[RetrievedKnowledgeChunk],
+    ) -> GeneratedActionPlan: ...
 
 
 class QueuePort(Protocol):

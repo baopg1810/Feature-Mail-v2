@@ -398,6 +398,7 @@ if display_run_id:
                                 basis_labels = {
                                     "email": "email",
                                     "attachment": "file đính kèm",
+                                    "procedure": "tài liệu quy trình",
                                     "inference": "suy luận từ email",
                                     "suggestion": "đề xuất",
                                 }
@@ -408,6 +409,19 @@ if display_run_id:
                                 source_note = f"{step_provider} · {basis_label or 'email'}"
                                 suffix = f" _(nguồn: {source_note})_"
                                 st.markdown(f"- {instruction}{suffix}")
+
+                    citations = item.get("knowledge_citations", [])
+                    retrieval_status = item.get("retrieval_status", "not_attempted")
+                    if citations:
+                        with st.expander("📚 Tài liệu quy trình đã sử dụng"):
+                            for citation in citations:
+                                section = citation.get("section") or "Không rõ mục"
+                                st.markdown(
+                                    f"- **{citation.get('id')} · {citation.get('source_name')}** "
+                                    f"— {section}\n\n  {citation.get('excerpt', '')}"
+                                )
+                    elif retrieval_status not in {"not_attempted", "not_configured"}:
+                        st.caption(f"RAG: {retrieval_status}")
 
                     col_link, col_meta = st.columns([1, 2])
                     with col_link:

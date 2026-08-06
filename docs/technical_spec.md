@@ -876,3 +876,17 @@ Theo dõi precision, recall, deadline exact match, priority agreement và halluc
 - Attachment suite xác nhận không thực thi macro/script, không truy cập mạng và luôn cleanup file tạm.
 - E2E chứng minh action item có thể được trích xuất chỉ từ attachment và citation đúng nguồn.
 - Runbook cho OAuth failure, queue backlog, Gmail/LLM outage, attachment parser outage và data deletion đã sẵn sàng.
+
+## Company knowledge grounded action-plan pipeline
+
+Action extraction và action-plan generation là hai pha độc lập. Pha extraction chỉ phân loại mail,
+trích xuất action item, deadline, impact và evidence. Sau khi chuẩn hóa và deduplicate, application
+tạo một retrieval query giới hạn từ action item và gọi `KnowledgeRetrieverPort`.
+
+Kho RAG chỉ chứa tài liệu quy trình. Raw mail và attachment được truyền tạm thời vào
+`ActionPlanGeneratorPort`, không được index vào Qdrant. Retrieval phải filter theo workspace của
+tài liệu. Mỗi step có `basis=procedure` bắt buộc trỏ tới một `KnowledgeCitation` hợp lệ trong tập
+chunk đã retrieval; step có citation sai bị loại một cách deterministic.
+
+Lỗi retrieval hoặc generation trên từng item là lỗi fail-soft: action item vẫn được lưu,
+`retrieval_status=plan_failed`, action plan rỗng và digest có trạng thái `partial`.

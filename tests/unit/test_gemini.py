@@ -231,10 +231,8 @@ def test_schema_and_parser_preserve_incident_correlation_and_impact() -> None:
     assert action.impact == "production_blocked"
     assert action.related_message_ids == ("build-message", "volume-message")
     assert action.evidence[0].source_message_id == "build-message"
-    assert [step.instruction for step in action.action_plan] == [
-        "Mở build logs để tìm lỗi đầu tiên.",
-        "Sửa lỗi và chạy lại bản build để xác minh.",
-    ]
+    assert "actionPlan" not in action_items["properties"]
+    assert action.action_plan == ()
 
     volume_action = replace(
         action,

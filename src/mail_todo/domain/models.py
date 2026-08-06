@@ -116,6 +116,18 @@ class ActionPlanStep:
     basis: str
     source_provider: str | None = None
     source_message_id: str | None = None
+    source_refs: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class KnowledgeCitation:
+    id: str
+    document_id: str
+    chunk_id: str
+    source_name: str
+    document_version: int
+    section: str | None
+    excerpt: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -158,6 +170,8 @@ class ActionItem:
     source_provider: str = "unknown"
     source_email_address: str = ""
     source_connection_id: str = ""
+    knowledge_citations: tuple[KnowledgeCitation, ...] = ()
+    retrieval_status: str = "not_attempted"
 
 
 @dataclass(slots=True)

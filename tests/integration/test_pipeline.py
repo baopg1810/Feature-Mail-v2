@@ -2,7 +2,13 @@ import asyncio
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
-from mail_todo.application.contracts import EmailExtraction, ExtractedAction, ExtractionBatch
+from mail_todo.application.contracts import (
+    EmailExtraction,
+    ExtractedAction,
+    ExtractionBatch,
+    GeneratedActionPlan,
+    RetrievedKnowledgeChunk,
+)
 from mail_todo.application.services import CreateDigestRun, DigestWorker, GetDigestResult
 from mail_todo.domain import (
     ActionPlanStep,
@@ -11,6 +17,7 @@ from mail_todo.domain import (
     DeadlineSource,
     EmailEnvelope,
     EvidenceRef,
+    KnowledgeCitation,
     Priority,
     RunStatus,
 )
@@ -100,6 +107,68 @@ def test_pipeline_filters_non_action_email_and_normalizes_priority() -> None:
         processed = await results.list_processed_emails(run.id)
         assert [item.subject for item in processed] == ["Gửi báo cáo", "Newsletter"]
         assert len(await outbox.pending()) == 1
+
+    asyncio.run(scenario())
+
+
+def test_pipeline_retrieves_procedure_and_replaces_extractor_plan() -> None:
+    class FakeRetriever:
+        queries: list[str] = []
+
+        async def retrieve(self, query: str, *, user_id: str, limit: int):
+            assert user_id == "u1"
+            assert limit == 3
+            self.queries.append(query)
+            return (
+                RetrievedKnowledgeChunk(
+                    "chunk-1", "doc-1", 2, "procedure.md", "Deploy", "Kiểm tra log.", 0.8
+                ),
+            )
+
+    class FakePlanGenerator:
+        async def generate(self, *, action, source, thread, knowledge):
+            assert action.title == "Sửa build"
+            assert source.provider_message_id == "m1"
+            assert thread.messages[0] == source
+            assert knowledge[0].chunk_id == "chunk-1"
+            return GeneratedActionPlan(
+                (ActionPlanStep(1, "Làm theo quy trình deploy", "procedure", source_refs=("K1",)),),
+                (
+                    KnowledgeCitation(
+                        "K1", "doc-1", "chunk-1", "procedure.md", 2, "Deploy", "Kiểm tra log."
+                    ),
+                ),
+            )
+
+    async def scenario() -> None:
+        runs, results = InMemoryRunRepository(), InMemoryResultRepository()
+        run = await CreateDigestRun(runs, InMemoryQueue()).execute(
+            user_id="u1", mailbox_connection_id="mbx1", idempotency_key="rag-plan"
+        )
+        retriever = FakeRetriever()
+        batch = ExtractionBatch(
+            (EmailExtraction("m1", "actionable", "request", (action("m1", "Sửa build"),)),)
+        )
+        worker = DigestWorker(
+            runs,
+            results,
+            FakeMailbox([email("m1", "t1", "Build failed")]),
+            SafeTextAttachmentExtractor(),
+            FakeActionExtractor(batch),
+            InMemoryOutbox(),
+            knowledge_retriever=retriever,
+            action_plan_generator=FakePlanGenerator(),
+            retrieval_limit=3,
+        )
+
+        completed = await worker.execute(run.id, now=NOW)
+        saved = await results.list_items(run.id)
+
+        assert completed is not None and completed.status is RunStatus.SUCCEEDED
+        assert "Sửa build" in retriever.queries[0]
+        assert saved[0].action_plan[0].basis == "procedure"
+        assert saved[0].knowledge_citations[0].chunk_id == "chunk-1"
+        assert saved[0].retrieval_status == "succeeded"
 
     asyncio.run(scenario())
 

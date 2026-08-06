@@ -5,6 +5,7 @@ import httpx
 from cryptography.fernet import Fernet
 
 from mail_todo.api.server import create_app
+from mail_todo.config import RuntimeSettings
 from mail_todo.infrastructure.config import GMAIL_READONLY_SCOPE
 
 
@@ -22,11 +23,14 @@ def test_server_starts_and_redirects_to_google_oauth(tmp_path: Path, monkeypatch
         monkeypatch.setenv(name, value)  # type: ignore[attr-defined]
 
     async def scenario() -> None:
-        app = create_app()
+        app = create_app(RuntimeSettings.from_env(values, load_env_file=False))
         async with app.router.lifespan_context(app):
             transport = httpx.ASGITransport(app=app)
             async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
                 assert (await client.get("/health")).json() == {"status": "ok"}
+                rag_ready = await client.get("/v1/mail-todo/knowledge/ready")
+                assert rag_ready.status_code == 503
+                assert rag_ready.json()["detail"] == "Knowledge RAG is disabled"
                 response = await client.get(
                     "/v1/mail-todo/oauth/gmail/connect?user_id=local-user",
                     follow_redirects=False,

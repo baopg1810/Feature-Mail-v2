@@ -1,4 +1,4 @@
-"""Runnable FastAPI entry point for multi-provider mailbox digests."""
+"""The single FastAPI composition root for mailbox and company knowledge."""
 
 import os
 from collections.abc import AsyncIterator
@@ -6,7 +6,14 @@ from contextlib import asynccontextmanager
 from typing import Any, cast
 
 import uvicorn
-from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Query, Request
+from fastapi import (
+    BackgroundTasks,
+    FastAPI,
+    Header,
+    HTTPException,
+    Query,
+    Request,
+)
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
@@ -19,19 +26,24 @@ from mail_todo.application.services import (
     GetCombinedDigestResult,
     GetDigestResult,
 )
+from mail_todo.config import RuntimeSettings
 from mail_todo.infrastructure.config import (
     GeminiSettings,
     GmailSettings,
     GroqSettings,
-    OutlookSettings,
 )
 from mail_todo.infrastructure.connections import SQLiteMailboxConnectionRepository
+from mail_todo.infrastructure.document_attachment import DocumentAttachmentExtractor
 from mail_todo.infrastructure.gemini import GeminiActionExtractor
 from mail_todo.infrastructure.gmail import (
     GmailConnectionService,
     GmailMailboxAdapter,
 )
 from mail_todo.infrastructure.groq import GroqActionExtractor
+from mail_todo.infrastructure.knowledge import (
+    GroundedActionPlanGenerator,
+    KnowledgeRetrieverAdapter,
+)
 from mail_todo.infrastructure.mailbox import (
     MailboxNotConnectedError,
     MailboxPermissionDeniedError,
@@ -46,10 +58,14 @@ from mail_todo.infrastructure.memory import (
     InMemoryQueue,
     InMemoryResultRepository,
     InMemoryRunRepository,
-    SafeTextAttachmentExtractor,
 )
 from mail_todo.infrastructure.outlook import OutlookConnectionService, OutlookMailboxAdapter
 from mail_todo.infrastructure.security import OAuthStateManager, TokenCipher
+from mail_todo.knowledge.api import create_router as create_knowledge_router
+from mail_todo.knowledge.providers.base import GenerationProvider
+from mail_todo.knowledge.retrieval.base import ChunkStore
+from mail_todo.knowledge.runtime import KnowledgeRuntime
+from mail_todo.knowledge.runtime import build_runtime as build_knowledge_runtime
 
 from .handlers import _jsonable
 
@@ -67,36 +83,35 @@ class CreateRunRequest(BaseModel):
     )
 
 
-def create_app() -> FastAPI:
+def create_app(
+    runtime_settings: RuntimeSettings | None = None,
+    *,
+    knowledge_provider: GenerationProvider | None = None,
+    knowledge_store: ChunkStore | None = None,
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        gmail_settings: GmailSettings | None = None
-        outlook_settings: OutlookSettings | None = None
-        gmail_error: str | None = None
-        outlook_error: str | None = None
-        try:
-            gmail_settings = GmailSettings.from_env()
-        except ValueError as exc:
-            gmail_error = str(exc)
-        try:
-            outlook_settings = OutlookSettings.from_env()
-        except ValueError as exc:
-            outlook_error = str(exc)
-        settings = gmail_settings or outlook_settings
-        if settings is None:
+        settings = runtime_settings or RuntimeSettings.from_env()
+        app.state.runtime_settings = settings
+        gmail_settings = settings.gmail
+        outlook_settings = settings.outlook
+        mailbox_settings = settings.primary_mailbox
+        knowledge_runtime: KnowledgeRuntime | None = None
+        if mailbox_settings is None:
             raise RuntimeError(
                 "No mailbox provider is configured "
-                f"(Gmail: {gmail_error}; Outlook: {outlook_error})"
+                f"(Gmail: {settings.gmail_configuration_error}; "
+                f"Outlook: {settings.outlook_configuration_error})"
             )
         try:
-            repository = SQLiteMailboxConnectionRepository(settings.connection_db_path)
+            repository = SQLiteMailboxConnectionRepository(mailbox_settings.connection_db_path)
             await repository.initialize()
             app.state.connection_repository = repository
             app.state.gmail_settings = gmail_settings
             app.state.outlook_settings = outlook_settings
-            app.state.gmail_configuration_error = gmail_error
-            app.state.outlook_configuration_error = outlook_error
-            cipher = TokenCipher(settings.token_encryption_key)
+            app.state.gmail_configuration_error = settings.gmail_configuration_error
+            app.state.outlook_configuration_error = settings.outlook_configuration_error
+            cipher = TokenCipher(mailbox_settings.token_encryption_key)
             adapters: dict[str, Any] = {}
             if gmail_settings is not None:
                 app.state.gmail_connections = GmailConnectionService(
@@ -141,38 +156,71 @@ def create_app() -> FastAPI:
                 combined_run_repository, result_repository
             )
             app.state.result_repository = result_repository
+            knowledge_retriever = None
+            action_plan_generator = None
+            app.state.knowledge_runtime = None
+            app.state.knowledge_configuration_error = None
+            knowledge_settings = settings.knowledge
+            if knowledge_settings.enabled:
+                try:
+                    knowledge_runtime = build_knowledge_runtime(
+                        knowledge_settings,
+                        provider=knowledge_provider,
+                        store=knowledge_store,
+                    )
+                    app.state.knowledge_runtime = knowledge_runtime
+                    knowledge_retriever = KnowledgeRetrieverAdapter(
+                        knowledge_runtime.store,
+                        max_parallel=knowledge_settings.max_parallel_retrievals,
+                    )
+                    action_plan_generator = GroundedActionPlanGenerator(
+                        knowledge_runtime.provider,
+                        max_context_characters=knowledge_settings.max_context_characters,
+                    )
+                except (RuntimeError, ValueError) as exc:
+                    app.state.knowledge_configuration_error = str(exc)
             try:
-                provider = os.getenv("LLM_PROVIDER", "gemini").strip().lower()
                 actions: ActionExtractorPort
-                if provider == "gemini":
-                    actions = GeminiActionExtractor(GeminiSettings.from_env())
-                elif provider == "groq":
-                    actions = GroqActionExtractor(GroqSettings.from_env())
+                if isinstance(settings.action, GeminiSettings):
+                    actions = GeminiActionExtractor(settings.action)
+                elif isinstance(settings.action, GroqSettings):
+                    actions = GroqActionExtractor(settings.action)
                 else:
-                    raise ValueError("LLM_PROVIDER must be either 'gemini' or 'groq'")
+                    raise ValueError(
+                        settings.action_configuration_error
+                        or "Action extraction provider is not configured"
+                    )
                 child_worker = DigestWorker(
                     run_repository,
                     result_repository,
                     mailbox,
-                    SafeTextAttachmentExtractor(),
+                    DocumentAttachmentExtractor(),
                     actions,
                     InMemoryOutbox(),
                     repository,
+                    knowledge_retriever=knowledge_retriever,
+                    action_plan_generator=action_plan_generator,
+                    retrieval_limit=knowledge_settings.retrieval_limit,
                 )
                 app.state.digest_worker = child_worker
                 app.state.combined_worker = CombinedDigestWorker(
                     combined_run_repository, child_worker
                 )
-                app.state.gemini_configuration_error = None
+                app.state.action_configuration_error = None
             except ValueError as exc:
                 app.state.digest_worker = None
                 app.state.combined_worker = None
-                app.state.gemini_configuration_error = str(exc)
+                app.state.action_configuration_error = str(exc)
         except ValueError as exc:
             raise RuntimeError(f"Invalid mailbox configuration: {exc}") from exc
-        yield
+        try:
+            yield
+        finally:
+            if knowledge_runtime is not None:
+                knowledge_runtime.flush()
 
     app = FastAPI(title="Module Mail", version="0.1.0", lifespan=lifespan)
+    app.include_router(create_knowledge_router())
 
     @app.get("/health")
     async def health() -> dict[str, str]:
@@ -383,7 +431,10 @@ def create_app() -> FastAPI:
         if worker is None:
             raise HTTPException(
                 status_code=503,
-                detail=f"LLM is not configured: {request.app.state.gemini_configuration_error}",
+                detail=(
+                    "Action extraction LLM is not configured: "
+                    f"{request.app.state.action_configuration_error}"
+                ),
             )
         creator = cast(CreateCombinedDigestRun, request.app.state.create_combined_run)
         max_emails = payload.max_emails_per_mailbox or payload.max_emails or 200
@@ -453,7 +504,7 @@ def create_app() -> FastAPI:
             "providers": provider_runs,
             "error": _combined_error(child_runs),
         }
-        if _is_development():
+        if _is_development(request):
             results = cast(InMemoryResultRepository, request.app.state.result_repository)
             processed = [
                 item
@@ -489,7 +540,7 @@ def create_app() -> FastAPI:
         result_service = cast(GetCombinedDigestResult, request.app.state.get_combined_result)
         payload = cast(dict[str, Any], _jsonable(await result_service.execute(run_id)))
         _add_public_sources(payload)
-        if not _is_development():
+        if not _is_development(request):
             payload.pop("processedEmails", None)
         return payload
 
@@ -540,10 +591,12 @@ def _add_public_sources(payload: dict[str, Any]) -> None:
             for step in item.get("action_plan", []):
                 step["sourceProvider"] = step.get("source_provider")
                 step["sourceMessageId"] = step.get("source_message_id")
+                step["sourceRefs"] = step.get("source_refs", [])
 
 
-def _is_development() -> bool:
-    return os.getenv("APP_ENV", "development").lower() in {"development", "dev", "local"}
+def _is_development(request: Request) -> bool:
+    settings = cast(RuntimeSettings, request.app.state.runtime_settings)
+    return settings.environment in {"development", "dev", "local"}
 
 
 def _public_connection(connection: Any) -> dict[str, Any]:
